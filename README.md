@@ -1,4 +1,4 @@
-# Expense tracker
+# Hisaab
 
 A personal expense tracker for one person first: what an activity cost me, when cash moved, and who still owes whom.
 

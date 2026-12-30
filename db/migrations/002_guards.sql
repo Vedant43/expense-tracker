@@ -52,7 +52,7 @@ CREATE CONSTRAINT TRIGGER bill_adds_up AFTER INSERT OR UPDATE OR DELETE ON bill_
 
 -- ROW LEVEL SECURITY adds a hidden "WHERE user_id = me" to every query.
 -- At the start of each request the server runs, inside a transaction:
---     SET LOCAL ROLE expense_app;
+--     SET LOCAL ROLE hisaab_app;
 --     SELECT set_config('app.user_id', '<the signed-in user>', true);
 -- If it forgets, the setting is empty and no rows are visible at all.
 --
@@ -60,11 +60,11 @@ CREATE CONSTRAINT TRIGGER bill_adds_up AFTER INSERT OR UPDATE OR DELETE ON bill_
 -- who the user is. The app role gets no access to them.
 
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'expense_app') THEN
-    CREATE ROLE expense_app NOLOGIN;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'hisaab_app') THEN
+    CREATE ROLE hisaab_app NOLOGIN;
   END IF;
   -- Lets the owner of these tables switch to that role.
-  GRANT expense_app TO CURRENT_USER;
+  GRANT hisaab_app TO CURRENT_USER;
 END $$;
 
 CREATE FUNCTION current_user_id() RETURNS uuid LANGUAGE sql STABLE AS
@@ -83,6 +83,6 @@ BEGIN
     -- USING filters the rows you can see; WITH CHECK filters the rows you can write.
     EXECUTE format(
       'CREATE POLICY own_rows ON %I USING (user_id = current_user_id()) WITH CHECK (user_id = current_user_id())', t);
-    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %I TO expense_app', t);
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %I TO hisaab_app', t);
   END LOOP;
 END $$;

@@ -55,7 +55,7 @@ async function createUser(username: string): Promise<User> {
 /** Runs queries the way the server will: in a transaction, limited to one user. */
 const as = <T>(user: User | null, work: (tx: Transaction) => Promise<T>) =>
   db.transaction(async (tx) => {
-    await tx.exec('SET LOCAL ROLE expense_app');
+    await tx.exec('SET LOCAL ROLE hisaab_app');
     await tx.query("SELECT set_config('app.user_id', $1, true)", [user?.id ?? '']);
     return work(tx);
   });
