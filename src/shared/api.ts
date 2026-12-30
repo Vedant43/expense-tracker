@@ -7,3 +7,46 @@ export interface ApiProblem {
   /** The form field the problem is about, when there is one. */
   field?: string;
 }
+
+export const ENTRY_TYPES = ['expense', 'money_in', 'transfer'] as const;
+export type EntryType = (typeof ENTRY_TYPES)[number];
+
+interface EntryBase {
+  /** Made on the device, so sending the same save twice cannot create two entries. */
+  id: string;
+  /** Goes up with every save. 0 means the entry has never been saved. */
+  version: number;
+  /** Local clock time, "YYYY-MM-DDTHH:MM:SS". */
+  happenedAt: string;
+  /** Whole rupees. */
+  amount: number;
+  accountId: string;
+  description: string;
+}
+
+export interface ExpenseEntry extends EntryBase {
+  type: 'expense';
+  subcategoryId: string;
+  place: string;
+  notes: string;
+}
+
+export interface MoneyInEntry extends EntryBase {
+  type: 'money_in';
+  subcategoryId: string;
+  receivedFrom: string;
+  notes: string;
+}
+
+export interface TransferEntry extends EntryBase {
+  type: 'transfer';
+  toAccountId: string;
+}
+
+export type Entry = ExpenseEntry | MoneyInEntry | TransferEntry;
+
+export interface EntryList {
+  entries: Entry[];
+  /** True when older matches were left out. */
+  hasMore: boolean;
+}

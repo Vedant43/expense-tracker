@@ -8,7 +8,9 @@ import {
   type SignedInEnv,
 } from './auth/routes.ts';
 import type { Database } from './database/connection.ts';
+import { createEntryRoutes } from './entries/routes.ts';
 import { handleError, notFound, RequestError } from './errors.ts';
+import { readLocalTime, type LocalTimeEnv } from './localTime.ts';
 
 const MAX_REQUEST_BYTES = 64 * 1024;
 
@@ -40,9 +42,10 @@ export function createApp({ database, getClientAddress = () => '' }: AppOptions)
 }
 
 function createSignedInRoutes(database: Database) {
-  const routes = new Hono<SignedInEnv>();
-  routes.use(requireSignIn(database));
+  const routes = new Hono<SignedInEnv & LocalTimeEnv>();
+  routes.use(requireSignIn(database), readLocalTime);
   routes.get('/me', (c) => c.json({ username: c.get('user').username }));
+  routes.route('/entries', createEntryRoutes(database));
   routes.all('*', () => {
     throw notFound();
   });
