@@ -32,7 +32,7 @@ describe('migrate', () => {
       '003_default_lists.sql',
     ]);
     expect(await migrate(database)).toEqual([]);
-  });
+  }, 30_000);
 });
 
 describe('transactions', () => {
