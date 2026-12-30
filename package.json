@@ -7,7 +7,9 @@
     "node": ">=24"
   },
   "scripts": {
+    "migrate": "node --env-file-if-exists=.env src/server/cli/migrate.ts",
     "test": "vitest run",
+    "test:postgres": "scripts/with-postgres.sh vitest run tests/server --no-file-parallelism",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
@@ -17,6 +19,7 @@
     "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "fast-check": "^5.0.1",
@@ -24,5 +27,8 @@
     "typescript": "6.0.3",
     "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }
