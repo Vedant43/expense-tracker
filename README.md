@@ -2,6 +2,26 @@
 
 A personal expense tracker for one person first: what an activity cost me, when cash moved, and who still owes whom.
 
+## Run it on your computer
+
+You need Node.js 24 or newer and PostgreSQL 15 or newer. Create the database once:
+
+```
+sudo -u postgres createuser --createrole "$USER"
+sudo -u postgres createdb --owner "$USER" hisaab
+```
+
+Then install, add yourself as a user, build and start:
+
+```
+npm install
+npm run user add <name>
+npm run build
+npm start
+```
+
+Open http://localhost:3000. While changing the code, use `npm run dev` instead of the last two commands, and open the address Vite prints.
+
 ## Run the checks
 
 ```
