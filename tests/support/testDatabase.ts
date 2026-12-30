@@ -1,6 +1,6 @@
-import { PGlite } from '@electric-sql/pglite';
 import pg from 'pg';
 import { connectToDatabase, type Database } from '../../src/server/database/connection.ts';
+import { openPglite } from './pglite.ts';
 
 /**
  * Opens an empty database for one test file. Uses PGlite, unless
@@ -9,7 +9,7 @@ import { connectToDatabase, type Database } from '../../src/server/database/conn
 export async function openTestDatabase(): Promise<Database> {
   if (process.env.TEST_DATABASE_URL) return openOnServer(process.env.TEST_DATABASE_URL);
 
-  const pglite = await PGlite.create();
+  const pglite = await openPglite();
   return {
     async transaction(work) {
       return pglite.transaction((tx) =>

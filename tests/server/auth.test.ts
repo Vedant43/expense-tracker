@@ -4,8 +4,8 @@ import { RateLimiter } from '../../src/server/auth/rateLimiter.ts';
 import { createUser, resetPassword } from '../../src/server/auth/users.ts';
 import type { Database } from '../../src/server/database/connection.ts';
 import { migrate } from '../../src/server/database/migrate.ts';
-import { TestClient } from './testClient.ts';
-import { openTestDatabase } from './testDatabase.ts';
+import { TestClient } from '../support/testClient.ts';
+import { openTestDatabase } from '../support/testDatabase.ts';
 
 const PASSWORD = 'a long password';
 let database: Database;

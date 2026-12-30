@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { PGlite, type Transaction } from '@electric-sql/pglite';
+import type { PGlite, Transaction } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { openPglite } from './support/pglite.ts';
 
-/** PGlite is the real PostgreSQL engine running inside this process, so no server is needed. */
-const db = new PGlite();
+let db: PGlite;
 const folder = new URL('../db/migrations/', import.meta.url);
 
 interface User {
@@ -86,6 +86,7 @@ async function addCoffee(
 }
 
 beforeAll(async () => {
+  db = await openPglite();
   for (const file of readdirSync(folder)
     .filter((f) => f.endsWith('.sql'))
     .sort()) {

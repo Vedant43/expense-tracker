@@ -5,7 +5,7 @@ import {
   type Database,
 } from '../../src/server/database/connection.ts';
 import { migrate } from '../../src/server/database/migrate.ts';
-import { openTestDatabase } from './testDatabase.ts';
+import { openTestDatabase } from '../support/testDatabase.ts';
 
 let database: Database;
 
