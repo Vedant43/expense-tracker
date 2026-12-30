@@ -1,0 +1,56 @@
+import type { Account, Category, Lists } from '../../shared/api.ts';
+import type { Transaction } from '../database/connection.ts';
+
+const MAX_SUGGESTIONS = 50;
+
+export async function getLists(tx: Transaction): Promise<Lists> {
+  return {
+    accounts: await getAccounts(tx),
+    categories: await getCategories(tx),
+    suggestions: {
+      descriptions: await getSuggestions(
+        tx,
+        `SELECT description AS value, happened_at FROM bills
+         UNION ALL SELECT description, happened_at FROM money_in
+         UNION ALL SELECT description, happened_at FROM transfers`,
+      ),
+      places: await getSuggestions(tx, 'SELECT place AS value, happened_at FROM bills'),
+      senders: await getSuggestions(tx, 'SELECT received_from AS value, happened_at FROM money_in'),
+    },
+  };
+}
+
+function getAccounts(tx: Transaction): Promise<Account[]> {
+  return tx.query<Account>(
+    'SELECT id, name, is_default AS "isDefault", archived FROM accounts ORDER BY position',
+  );
+}
+
+/** "Other" always comes last. */
+function getCategories(tx: Transaction): Promise<Category[]> {
+  return tx.query<Category>(
+    `SELECT c.id, c.kind, c.name, c.archived,
+            json_agg(
+              json_build_object('id', s.id, 'name', s.name, 'archived', s.archived)
+              ORDER BY s.is_other, s.position
+            ) AS subcategories
+       FROM categories c
+       JOIN subcategories s ON s.category_id = c.id
+      GROUP BY c.id
+      ORDER BY c.kind, c.position`,
+  );
+}
+
+/** `usesSql` lists every use of a text as (value, happened_at). */
+async function getSuggestions(tx: Transaction, usesSql: string): Promise<string[]> {
+  const rows = await tx.query<{ value: string }>(
+    `SELECT value
+       FROM (${usesSql}) uses
+      WHERE value <> ''
+      GROUP BY value
+      ORDER BY max(happened_at) DESC
+      LIMIT $1`,
+    [MAX_SUGGESTIONS],
+  );
+  return rows.map((row) => row.value);
+}

@@ -50,3 +50,58 @@ export interface EntryList {
   /** True when older matches were left out. */
   hasMore: boolean;
 }
+
+export interface Account {
+  id: string;
+  name: string;
+  isDefault: boolean;
+  archived: boolean;
+}
+
+export interface Subcategory {
+  id: string;
+  name: string;
+  archived: boolean;
+}
+
+export type CategoryKind = 'expense' | 'money_in' | 'savings';
+
+export interface Category {
+  id: string;
+  kind: CategoryKind;
+  name: string;
+  archived: boolean;
+  subcategories: Subcategory[];
+}
+
+/** Everything the forms offer. */
+export interface Lists {
+  accounts: Account[];
+  categories: Category[];
+  /** Texts used before, most recent first. */
+  suggestions: {
+    descriptions: string[];
+    places: string[];
+    senders: string[];
+  };
+}
+
+export interface MonthSpending {
+  month: string;
+  spending: number;
+}
+
+export interface HomeSummary {
+  /** "YYYY-MM" */
+  month: string;
+  spending: number;
+  moneyIn: number;
+  netContributions: number;
+  netCashFlow: number;
+  owedToMe: number;
+  iOwe: number;
+  /** Six months, oldest first. */
+  trend: MonthSpending[];
+  /** The latest entries, whichever month is shown. */
+  recentEntries: Entry[];
+}
