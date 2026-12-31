@@ -10,11 +10,13 @@ import {
   refuseFuture,
 } from '../requestValues.ts';
 import { checkCategories } from './checkCategories.ts';
+import { checkItems } from './checkItems.ts';
 import { checkSplit } from './checkSplit.ts';
 
 const MAX_PEOPLE = 50;
 const MAX_CATEGORIES = 20;
 const MAX_TAGS = 20;
+const MAX_ITEMS = 100;
 
 const text = (maxLength: number) =>
   z.string().trim().max(maxLength, `Keep this to ${maxLength} characters or fewer.`);
@@ -60,6 +62,15 @@ const expenseSchema = z.strictObject({
     )
     .max(MAX_CATEGORIES),
   tags: z.array(text(60).min(1, 'Enter a name for the tag.')).max(MAX_TAGS),
+  items: z
+    .array(
+      z.strictObject({
+        name: text(100).min(1, 'Name each item.'),
+        amount: z.int('Enter whole rupees.').min(-MAX_AMOUNT).max(MAX_AMOUNT).nullable(),
+        isAdjustment: z.boolean(),
+      }),
+    )
+    .max(MAX_ITEMS, `List ${MAX_ITEMS} items or fewer.`),
 });
 
 const treatSchema = z.strictObject({
@@ -135,6 +146,7 @@ export function parseEntry(input: unknown, localNow: string): Entry {
   }
   if (entry.type === 'expense') {
     checkCategories(entry);
+    checkItems(entry);
     checkSplit(entry);
   }
   return entry;

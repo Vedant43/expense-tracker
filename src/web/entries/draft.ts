@@ -38,7 +38,9 @@ export function toEntry(draft: AnyDraft): Entry {
   switch (draft.type) {
     case 'expense': {
       const iPaidNothing = draft.split?.some(({ person, paid }) => person === ME && paid === 0);
-      return { ...draft, amount, accountId: iPaidNothing ? null : draft.accountId };
+      // A row that was added but never filled in is not an item.
+      const items = draft.items.filter(({ name, amount: price }) => name.trim() || price);
+      return { ...draft, amount, items, accountId: iPaidNothing ? null : draft.accountId };
     }
     case 'treat':
       return { ...draft, amount: draft.amount.trim() === '' ? null : amount };

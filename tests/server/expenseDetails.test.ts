@@ -51,3 +51,22 @@ it('keeps one spelling for each tag, and finds expenses by it', async () => {
   await me.save({ ...second, tags: [] });
   expect(await me.get(`/api/entries/expense/${sent.id}`)).toMatchObject({ tags: [] });
 });
+
+it('lists items without counting their prices again', async () => {
+  const me = signedInUser();
+  const items = [
+    { name: 'Peanuts', amount: 200, isAdjustment: false },
+    { name: 'Biscuits', amount: 180, isAdjustment: false },
+    { name: 'Tax, tip or discount', amount: -30, isAdjustment: true },
+  ];
+  const happenedAt = '2025-08-10T10:00:00';
+  const bill = await me.save(me.coffee({ amount: 350, items, happenedAt }));
+  expect(await me.get(`/api/entries/expense/${bill.id}`)).toEqual(bill);
+  expect(await me.get('/api/home?month=2025-08')).toMatchObject({ spending: 350 });
+  expect((await me.get<EntryList>('/api/entries?text=biscuits')).entries).toHaveLength(1);
+
+  const wrong = { ...bill, items: items.slice(0, 2) };
+  expect(await me.getProblem('PUT', '/api/entries', wrong)).toMatchObject({ field: 'items' });
+  const unpriced = { ...items[0]!, amount: null };
+  expect((await me.save({ ...bill, items: [unpriced] })).items).toEqual([unpriced]);
+});

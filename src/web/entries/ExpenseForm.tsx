@@ -10,6 +10,7 @@ import { AmountField } from './AmountField.tsx';
 import { DateTimeField } from './DateTimeField.tsx';
 import type { AnyDraft, Draft } from './draft.ts';
 import { EntryFormLayout } from './EntryFormLayout.tsx';
+import { ItemList } from './ItemList.tsx';
 import { NotesField } from './NotesField.tsx';
 import { OtherCategories } from './OtherCategories.tsx';
 import { PayModeChips, type PayChoice } from './PayModeChips.tsx';
@@ -169,6 +170,13 @@ export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps)
             invalid={isInvalid('split')}
           />
         )}
+        <ItemList
+          total={toTotal(draft.amount)}
+          items={draft.items}
+          onChange={(items) => change({ items })}
+          onChangeTotal={(total) => changeAmount(String(total))}
+          invalid={isInvalid('items')}
+        />
         <OtherCategories
           lists={lists}
           amount={toTotal(draft.amount)}

@@ -17,3 +17,17 @@ export async function insertLines(
     );
   }
 }
+
+export async function insertItems(
+  tx: Transaction,
+  userId: string,
+  { id, items }: ExpenseEntry,
+): Promise<void> {
+  for (const [position, { name, amount, isAdjustment }] of items.entries()) {
+    await tx.query(
+      `INSERT INTO bill_items (user_id, bill_id, position, name, amount, is_adjustment)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [userId, id, position, name, amount, isAdjustment],
+    );
+  }
+}

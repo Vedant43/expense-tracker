@@ -1,7 +1,7 @@
 import type { ExpenseEntry, SplitPart } from '../../shared/api.ts';
 import { ME } from '../../money/index.ts';
 import type { Transaction } from '../database/connection.ts';
-import { insertLines } from './expenseDetails.ts';
+import { insertItems, insertLines } from './expenseDetails.ts';
 import { saveTags } from './tags.ts';
 
 /** An expense is a bill with its categories, and a share and payment for each person. */
@@ -18,6 +18,7 @@ export async function insertExpense(
   );
   await insertLines(tx, userId, entry);
   await insertPeople(tx, userId, entry);
+  await insertItems(tx, userId, entry);
   await saveTags(tx, userId, entry);
 }
 
@@ -34,11 +35,18 @@ export async function updateExpense(
       WHERE id = $1`,
     [id, happenedAt, amount, description, place, notes, loanId],
   );
-  for (const table of ['bill_lines', 'bill_shares', 'bill_payments', 'bill_companions']) {
+  for (const table of [
+    'bill_lines',
+    'bill_items',
+    'bill_shares',
+    'bill_payments',
+    'bill_companions',
+  ]) {
     await tx.query(`DELETE FROM ${table} WHERE bill_id = $1`, [id]);
   }
   await insertLines(tx, userId, entry);
   await insertPeople(tx, userId, entry);
+  await insertItems(tx, userId, entry);
   await saveTags(tx, userId, entry);
 }
 

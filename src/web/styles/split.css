@@ -58,7 +58,8 @@
   border-left: 1px solid var(--line);
 }
 
-.split-table input {
+.split-table td input,
+.item-name {
   width: 100%;
   min-height: 2.75rem;
   padding: 0;
@@ -68,6 +69,10 @@
   background: none;
   font-weight: 600;
   text-align: right;
+}
+
+.split-table .item-name {
+  text-align: left;
 }
 
 .split-shortcuts {

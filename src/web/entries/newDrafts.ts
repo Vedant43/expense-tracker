@@ -31,6 +31,7 @@ export function newExpenseDraft(lists: Lists): Draft<ExpenseEntry> {
     loanId: null,
     otherCategories: [],
     tags: [],
+    items: [],
   };
 }
 

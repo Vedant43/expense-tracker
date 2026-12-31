@@ -68,6 +68,16 @@ export interface ExpenseEntry extends EntryBase {
   otherCategories: CategoryPart[];
   /** Names, such as "Goa trip". They group expenses across categories. */
   tags: string[];
+  /** What was on the receipt, if listed. Prices never add to the amount. */
+  items: Item[];
+}
+
+export interface Item {
+  name: string;
+  /** Empty when the price is not known. */
+  amount: number | null;
+  /** The line for tax, a tip or a discount. Only this one may be negative. */
+  isAdjustment: boolean;
 }
 
 export interface CategoryPart {
