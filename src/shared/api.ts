@@ -152,6 +152,20 @@ export interface Refund {
 /** What each expense really cost me, by its id: my share, less refunds, plus debts I forgave. */
 export type Costs = Record<string, number>;
 
+/** An expense or a treat, with what it cost me in each category. */
+export interface SpendingEntry {
+  entry: ExpenseEntry | TreatEntry;
+  /** After refunds and forgiven debts. */
+  parts: CategoryPart[];
+}
+
+/** The facts behind the Insights screen, newest first. */
+export interface Insights {
+  spending: SpendingEntry[];
+  moneyIn: MoneyInEntry[];
+  savings: SavingsEntry[];
+}
+
 /** What the History screen lists. */
 export interface History extends EntryList {
   costs: Costs;
