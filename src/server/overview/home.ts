@@ -2,7 +2,7 @@ import { balances, month as periodOf, report, spendingByDay } from '../../money/
 import type { HomeSummary } from '../../shared/api.ts';
 import { addMonths } from '../../shared/months.ts';
 import type { Transaction } from '../database/connection.ts';
-import { loadLedger } from './ledger.ts';
+import { getCosts, loadLedger } from './ledger.ts';
 
 const TREND_MONTHS = 6;
 
@@ -13,6 +13,7 @@ export async function getHomeSummary(
 ): Promise<HomeSummary> {
   const { entries, ledger } = await loadLedger(tx);
   const { spending, moneyIn, netContributions, netCashFlow } = report(ledger, periodOf(month));
+  const monthEntries = entries.filter((entry) => entry.happenedAt.startsWith(month));
   const { owedToMe, iOwe } = balances(ledger).total;
 
   return {
@@ -31,7 +32,8 @@ export async function getHomeSummary(
       date,
       spending,
     })),
-    entries: entries.filter((entry) => entry.happenedAt.startsWith(month)),
+    entries: monthEntries,
+    costs: getCosts(ledger, monthEntries),
   };
 }
 

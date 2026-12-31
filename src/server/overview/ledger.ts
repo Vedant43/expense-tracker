@@ -1,12 +1,30 @@
-import { emptyLedger, ME, type Bill, type Ledger, type SavingsMove } from '../../money/index.ts';
-import type { Entry, ExpenseEntry, SavingsEntry, Settlement } from '../../shared/api.ts';
+import {
+  emptyLedger,
+  ME,
+  mySpendingByLine,
+  sum,
+  type Bill,
+  type Ledger,
+  type Refund as MoneyRefund,
+  type SavingsMove,
+} from '../../money/index.ts';
+import type {
+  Costs,
+  Entry,
+  ExpenseEntry,
+  Refund,
+  SavingsEntry,
+  Settlement,
+} from '../../shared/api.ts';
 import type { Transaction } from '../database/connection.ts';
 import { findEntries } from '../entries/queries.ts';
+import { findRefunds } from '../refunds/queries.ts';
 import { findSettlements } from '../settlements/queries.ts';
 
 interface LoadedLedger {
   entries: Entry[];
   settlements: Settlement[];
+  refunds: Refund[];
   ledger: Ledger;
 }
 
@@ -16,7 +34,9 @@ export async function loadLedger(tx: Transaction): Promise<LoadedLedger> {
   const settlements = await findSettlements(tx);
   const ledger = toLedger(entries);
   for (const settlement of settlements) addSettlement(ledger, settlement);
-  return { entries, settlements, ledger };
+  const refunds = await findRefunds(tx);
+  ledger.refunds.push(...refunds.map(toMoneyRefund));
+  return { entries, settlements, refunds, ledger };
 }
 
 /** Turns saved entries into the facts the money rules work with. */
@@ -89,6 +109,19 @@ function toBill(entry: ExpenseEntry, date: string): Bill {
       ),
     companions,
   };
+}
+
+export function toMoneyRefund({ happenedAt, accountId, ...refund }: Refund): MoneyRefund {
+  return { ...refund, date: happenedAt.slice(0, 10), ...(accountId && { accountId }) };
+}
+
+export function getCosts(ledger: Ledger, entries: Entry[]): Costs {
+  const listed = new Set(entries.map(({ id }) => id));
+  const costs: Costs = {};
+  for (const bill of ledger.bills.filter(({ id }) => listed.has(id))) {
+    costs[bill.id] = sum(mySpendingByLine(ledger, bill).map(({ amount }) => amount));
+  }
+  return costs;
 }
 
 export function addSettlement(ledger: Ledger, settlement: Settlement): void {

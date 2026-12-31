@@ -12,7 +12,7 @@ import { checkChoices, getPeopleOn } from './checkChoices.ts';
 import { insertExpense, updateExpense } from './expenses.ts';
 import { insertMoneyIn, updateMoneyIn } from './moneyIn.ts';
 import { settleOverpaid, type OverpaymentDecision } from './overpaid.ts';
-import { refuseSettled } from './protectPayments.ts';
+import { refuseBrokenRefunds, refuseSettled } from './protectPayments.ts';
 import { findEntry } from './queries.ts';
 import { insertSavings, updateSavings } from './savings.ts';
 import { insertTransfer, updateTransfer } from './transfers.ts';
@@ -76,7 +76,10 @@ async function saveInTransaction(
   if (savedEntry) {
     await lockPeople(tx, [...getPeopleOn(savedEntry), ...getPeopleOn(entry)]);
     await updateEntry(tx, userId, entry);
-    if (entry.type === 'expense') await settleOverpaid(tx, userId, entry.id, decision);
+    if (entry.type === 'expense') {
+      await refuseBrokenRefunds(tx, entry.id);
+      await settleOverpaid(tx, userId, entry.id, decision);
+    }
   } else await insertEntry(tx, userId, entry);
   return { ...entry, version: entry.version + 1 };
 }

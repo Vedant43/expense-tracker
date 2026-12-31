@@ -113,9 +113,29 @@ export interface EntryList {
   hasMore: boolean;
 }
 
+/** Money back for an expense. It lowers the cost in the month of the expense. */
+export interface Refund {
+  /** Made on the device, so sending the same one twice cannot record it twice. */
+  id: string;
+  billId: string;
+  happenedAt: string;
+  amount: number;
+  /** The id of a person, or "me". */
+  receivedBy: string;
+  /** Set only when I received the money. */
+  accountId: string | null;
+  /** Whose share goes down, and by how much. Adds up to the amount. */
+  shareReductions: { person: string; amount: number }[];
+}
+
+/** What each expense really cost me, by its id: my share, less refunds, plus debts I forgave. */
+export type Costs = Record<string, number>;
+
 /** What the History screen lists. */
 export interface History extends EntryList {
+  costs: Costs;
   payments: Payment[];
+  refunds: (Refund & { expense: ExpenseEntry })[];
 }
 
 export interface Account {
@@ -257,4 +277,5 @@ export interface HomeSummary {
   days: DaySpending[];
   /** Every entry of the month, newest first. */
   entries: Entry[];
+  costs: Costs;
 }
