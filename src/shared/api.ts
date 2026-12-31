@@ -26,7 +26,7 @@ export type OverpaymentChoice = { personId: string } & (
   | { kind: 'move'; toBillId: string }
 );
 
-export const ENTRY_TYPES = ['expense', 'treat', 'money_in', 'transfer'] as const;
+export const ENTRY_TYPES = ['expense', 'treat', 'money_in', 'savings', 'transfer'] as const;
 export type EntryType = (typeof ENTRY_TYPES)[number];
 
 interface EntryBase {
@@ -89,7 +89,23 @@ export interface TransferEntry extends EntryBase {
   toAccountId: string;
 }
 
-export type Entry = ExpenseEntry | TreatEntry | MoneyInEntry | TransferEntry;
+/** Money saved or invested, or taken back out. Never spending or Money In. */
+export interface SavingsEntry extends EntryBase {
+  type: 'savings';
+  direction: 'add' | 'withdraw';
+  /**
+   * in_place: only set aside, so no money moves.
+   * across:   moved between two of my accounts.
+   * external: left my accounts, or came back to them.
+   */
+  how: 'in_place' | 'across' | 'external';
+  subcategoryId: string;
+  accountId: string;
+  /** Set only for "across". */
+  toAccountId: string | null;
+}
+
+export type Entry = ExpenseEntry | TreatEntry | MoneyInEntry | SavingsEntry | TransferEntry;
 
 export interface EntryList {
   entries: Entry[];

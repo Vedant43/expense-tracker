@@ -3,6 +3,7 @@ import type { Lists } from '../../shared/api.ts';
 import type { AnyDraft } from './draft.ts';
 import { ExpenseForm } from './ExpenseForm.tsx';
 import { MoneyInForm } from './MoneyInForm.tsx';
+import { SavingsForm } from './SavingsForm.tsx';
 import { TransferForm } from './TransferForm.tsx';
 import { TreatForm } from './TreatForm.tsx';
 
@@ -23,6 +24,8 @@ export function EntryForm({ lists, initialDraft }: EntryFormProps) {
       return <TreatForm lists={lists} initialDraft={draft} {...switchable} />;
     case 'money_in':
       return <MoneyInForm lists={lists} initialDraft={draft} />;
+    case 'savings':
+      return <SavingsForm lists={lists} initialDraft={draft} />;
     case 'transfer':
       return <TransferForm lists={lists} initialDraft={draft} />;
   }

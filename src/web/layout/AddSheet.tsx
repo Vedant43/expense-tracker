@@ -4,6 +4,7 @@ import { Sheet } from '../components/Sheet.tsx';
 const CHOICES = [
   { path: '/new/expense', label: 'Expense' },
   { path: '/new/money_in', label: 'Money In' },
+  { path: '/new/savings', label: 'Savings & Investments' },
   { path: '/new/transfer', label: 'Transfer' },
 ];
 

@@ -1,4 +1,4 @@
-import type { Entry } from '../../shared/api.ts';
+import type { CategoryKind, Entry } from '../../shared/api.ts';
 import type { Transaction } from '../database/connection.ts';
 import { ME } from '../../money/index.ts';
 import { RequestError } from '../errors.ts';
@@ -16,10 +16,11 @@ export async function checkChoices(
     await checkAccount(tx, 'accountId', entry.accountId, savedEntry);
   }
   await checkPeople(tx, entry, savedEntry);
-  if (entry.type === 'transfer') {
+  if ('toAccountId' in entry && entry.toAccountId) {
     await checkAccount(tx, 'toAccountId', entry.toAccountId, savedEntry);
-  } else {
-    const kind = entry.type === 'money_in' ? 'money_in' : 'expense';
+  }
+  if (entry.type !== 'transfer') {
+    const kind = entry.type === 'treat' ? 'expense' : entry.type;
     await checkSubcategory(tx, kind, entry.subcategoryId, savedEntry);
   }
 }
@@ -71,7 +72,7 @@ async function checkAccount(
 
 async function checkSubcategory(
   tx: Transaction,
-  kind: 'expense' | 'money_in',
+  kind: CategoryKind,
   subcategoryId: string,
   savedEntry: Entry | undefined,
 ): Promise<void> {

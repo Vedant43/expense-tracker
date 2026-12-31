@@ -6,6 +6,7 @@ import type {
   Entry,
   ExpenseEntry,
   MoneyInEntry,
+  SavingsEntry,
   TransferEntry,
   TreatEntry,
 } from '../../src/shared/api.ts';
@@ -84,6 +85,18 @@ export class SignedInUser extends TestClient {
       subcategoryId: this.idOf('money_in:Salary'),
       receivedFrom: '',
       notes: '',
+      ...changes,
+    };
+  }
+
+  savings(changes: Partial<SavingsEntry> = {}): SavingsEntry {
+    return {
+      ...this.#newEntry(5000),
+      type: 'savings',
+      direction: 'add',
+      how: 'in_place',
+      subcategoryId: this.idOf('savings:Emergency Fund'),
+      toAccountId: null,
       ...changes,
     };
   }

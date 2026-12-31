@@ -21,7 +21,8 @@ export async function getLists(tx: Transaction): Promise<Lists> {
         `SELECT description AS value, happened_at FROM bills
          UNION ALL SELECT description, happened_at FROM money_in
          UNION ALL SELECT description, happened_at FROM transfers
-         UNION ALL SELECT description, happened_at FROM treats_received`,
+         UNION ALL SELECT description, happened_at FROM treats_received
+         UNION ALL SELECT description, happened_at FROM savings_moves`,
       ),
       places: await getSuggestions(
         tx,

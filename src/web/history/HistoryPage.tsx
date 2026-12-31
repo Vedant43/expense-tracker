@@ -13,6 +13,7 @@ const TYPE_CHOICES = [
   { id: '', name: 'All' },
   { id: 'expense', name: 'Expenses' },
   { id: 'money_in', name: 'Money In' },
+  { id: 'savings', name: 'Savings' },
   { id: 'transfer', name: 'Transfers' },
   { id: 'treat', name: 'Treats' },
   { id: 'payment', name: 'Repayments' },

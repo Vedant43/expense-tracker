@@ -1,4 +1,4 @@
-import type { Entry, EntryList, EntryType, SplitPart } from '../../shared/api.ts';
+import type { Entry, EntryList, EntryType, SavingsEntry, SplitPart } from '../../shared/api.ts';
 import type { Transaction } from '../database/connection.ts';
 
 /**
@@ -21,31 +21,36 @@ const ALL_ENTRIES_SQL = `
                                         AND paid.person_id IS NOT DISTINCT FROM s.person_id
            WHERE s.bill_id = b.id
           HAVING count(*) > 1) AS split,
-         NULL::uuid AS giver_id
+         NULL::uuid AS giver_id, NULL AS direction, NULL AS how
     FROM bills b
     JOIN bill_lines l    ON l.bill_id = b.id AND l.position = 1
     LEFT JOIN bill_payments p ON p.bill_id = b.id AND p.person_id IS NULL
   UNION ALL
   SELECT 'treat', id, version, happened_at, value,
          NULL, NULL, subcategory_id,
-         description, place, notes, '', NULL, NULL, giver_id
+         description, place, notes, '', NULL, NULL, giver_id, NULL, NULL
     FROM treats_received
   UNION ALL
   SELECT 'money_in', id, version, happened_at, amount,
          account_id, NULL, subcategory_id,
-         description, '', notes, received_from, NULL, NULL, NULL
+         description, '', notes, received_from, NULL, NULL, NULL, NULL, NULL
     FROM money_in
+  UNION ALL
+  SELECT 'savings', id, version, happened_at, amount,
+         account_id, to_account_id, subcategory_id,
+         description, '', '', '', NULL, NULL, NULL, direction, how
+    FROM savings_moves
   UNION ALL
   SELECT 'transfer', id, version, happened_at, amount,
          from_account_id, to_account_id, NULL,
-         description, '', '', '', NULL, NULL, NULL
+         description, '', '', '', NULL, NULL, NULL, NULL, NULL
     FROM transfers`;
 
 // A filter left as NULL matches everything.
 const FIND_ENTRIES_SQL = `
   SELECT e.type, e.id, e.version, e.amount, e.account_id, e.to_account_id, e.subcategory_id,
          e.description, e.place, e.notes, e.received_from,
-         e.companions, e.split, e.giver_id,
+         e.companions, e.split, e.giver_id, e.direction, e.how,
          to_char(e.happened_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS happened_at
     FROM (${ALL_ENTRIES_SQL}) e
     LEFT JOIN subcategories s ON s.id = e.subcategory_id
@@ -75,6 +80,8 @@ interface EntryRow {
   companions: string[] | null;
   split: SplitPart[] | null;
   giver_id: string | null;
+  direction: SavingsEntry['direction'] | null;
+  how: SavingsEntry['how'] | null;
 }
 
 export interface EntryFilter {
@@ -151,6 +158,17 @@ function toEntry(row: EntryRow): Entry {
         subcategoryId: row.subcategory_id!,
         receivedFrom: row.received_from,
         notes: row.notes,
+      };
+    case 'savings':
+      return {
+        ...base,
+        type: 'savings',
+        amount: row.amount!,
+        direction: row.direction!,
+        how: row.how!,
+        subcategoryId: row.subcategory_id!,
+        accountId: row.account_id!,
+        toAccountId: row.to_account_id,
       };
     case 'transfer':
       return {

@@ -5,7 +5,12 @@ import { useLists } from '../lists/useLists.ts';
 import type { AnyDraft } from './draft.ts';
 import { EntryForm } from './EntryForm.tsx';
 import { EntryPageLayout } from './EntryPageLayout.tsx';
-import { newExpenseDraft, newMoneyInDraft, newTransferDraft } from './newDrafts.ts';
+import {
+  newExpenseDraft,
+  newMoneyInDraft,
+  newSavingsDraft,
+  newTransferDraft,
+} from './newDrafts.ts';
 import { UsualExpenses } from './UsualExpenses.tsx';
 
 interface NewEntryKind {
@@ -16,6 +21,7 @@ interface NewEntryKind {
 const KINDS: Record<string, NewEntryKind> = {
   expense: { title: 'Expense', createDraft: newExpenseDraft },
   money_in: { title: 'Money In', createDraft: newMoneyInDraft },
+  savings: { title: 'Savings & Investments', createDraft: newSavingsDraft },
   transfer: { title: 'Transfer', createDraft: newTransferDraft },
 };
 

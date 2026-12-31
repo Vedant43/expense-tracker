@@ -68,6 +68,16 @@ const moneyInSchema = z.strictObject({
   notes: text(2000),
 });
 
+const savingsSchema = z.strictObject({
+  ...baseFields,
+  type: z.literal('savings'),
+  direction: z.enum(['add', 'withdraw']),
+  how: z.enum(['in_place', 'across', 'external']),
+  subcategoryId: choice('Choose a category and subcategory.'),
+  accountId,
+  toAccountId: choice('Choose the account it goes to.').nullable(),
+});
+
 const transferSchema = z.strictObject({
   ...baseFields,
   type: z.literal('transfer'),
@@ -79,6 +89,7 @@ const entrySchema = z.discriminatedUnion('type', [
   expenseSchema,
   treatSchema,
   moneyInSchema,
+  savingsSchema,
   transferSchema,
 ]);
 
@@ -102,7 +113,11 @@ export const overpaidSchema = z.strictObject({
 export function parseEntry(input: unknown, localNow: string): Entry {
   const entry = readBody(entrySchema, input);
   refuseFuture(entry.happenedAt, localNow);
-  if (entry.type === 'transfer' && entry.accountId === entry.toAccountId) {
+  if (entry.type === 'savings' && (entry.how === 'across') !== (entry.toAccountId !== null)) {
+    const message = 'Choose a second account only when the money moves between accounts.';
+    throw new RequestError(400, 'BAD_ACCOUNT', message, 'toAccountId');
+  }
+  if ('toAccountId' in entry && entry.accountId === entry.toAccountId) {
     const message = 'Choose two different accounts.';
     throw new RequestError(400, 'SAME_ACCOUNT', message, 'toAccountId');
   }

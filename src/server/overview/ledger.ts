@@ -1,5 +1,5 @@
-import { emptyLedger, ME, type Bill, type Ledger } from '../../money/index.ts';
-import type { Entry, ExpenseEntry, Settlement } from '../../shared/api.ts';
+import { emptyLedger, ME, type Bill, type Ledger, type SavingsMove } from '../../money/index.ts';
+import type { Entry, ExpenseEntry, SavingsEntry, Settlement } from '../../shared/api.ts';
 import type { Transaction } from '../database/connection.ts';
 import { findEntries } from '../entries/queries.ts';
 import { findSettlements } from '../settlements/queries.ts';
@@ -49,6 +49,9 @@ export function toLedger(entries: Entry[]): Ledger {
           subcategoryId: entry.subcategoryId,
         });
         break;
+      case 'savings':
+        ledger.savings.push(toSavingsMove(entry, date));
+        break;
       case 'transfer':
         ledger.transfers.push({
           id,
@@ -61,6 +64,13 @@ export function toLedger(entries: Entry[]): Ledger {
     }
   }
   return ledger;
+}
+
+function toSavingsMove(entry: SavingsEntry, date: string): SavingsMove {
+  const { id, direction, how, subcategoryId, amount, accountId, toAccountId } = entry;
+  const base = { id, date, direction, subcategoryId, amount, accountId };
+  if (how !== 'across') return { ...base, how };
+  return { ...base, how, toAccountId: toAccountId! };
 }
 
 function toBill(entry: ExpenseEntry, date: string): Bill {

@@ -14,6 +14,7 @@ import { insertMoneyIn, updateMoneyIn } from './moneyIn.ts';
 import { settleOverpaid, type OverpaymentDecision } from './overpaid.ts';
 import { refuseSettled } from './protectPayments.ts';
 import { findEntry } from './queries.ts';
+import { insertSavings, updateSavings } from './savings.ts';
 import { insertTransfer, updateTransfer } from './transfers.ts';
 import { insertTreat, updateTreat } from './treats.ts';
 
@@ -21,6 +22,7 @@ const TABLES: Record<EntryType, string> = {
   expense: 'bills',
   treat: 'treats_received',
   money_in: 'money_in',
+  savings: 'savings_moves',
   transfer: 'transfers',
 };
 
@@ -118,6 +120,8 @@ function insertEntry(tx: Transaction, userId: string, entry: Entry): Promise<voi
       return insertTreat(tx, userId, entry);
     case 'money_in':
       return insertMoneyIn(tx, userId, entry);
+    case 'savings':
+      return insertSavings(tx, userId, entry);
     case 'transfer':
       return insertTransfer(tx, userId, entry);
   }
@@ -131,6 +135,8 @@ function updateEntry(tx: Transaction, userId: string, entry: Entry): Promise<voi
       return updateTreat(tx, entry);
     case 'money_in':
       return updateMoneyIn(tx, entry);
+    case 'savings':
+      return updateSavings(tx, entry);
     case 'transfer':
       return updateTransfer(tx, entry);
   }

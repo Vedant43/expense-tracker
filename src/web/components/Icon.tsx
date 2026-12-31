@@ -21,6 +21,7 @@ import Pill from '~icons/pepicons-print/pill';
 import Right from '~icons/pepicons-print/angle-right';
 import Scooter from '~icons/pepicons-print/motorcycle';
 import Search from '~icons/pepicons-print/loop';
+import Seedling from '~icons/pepicons-print/seedling';
 import Snack from '~icons/pepicons-print/soft-drink';
 import Taxi from '~icons/pepicons-print/taxi';
 import Ticket from '~icons/pepicons-print/ticket';
@@ -54,6 +55,7 @@ const ICONS = {
   right: Right,
   scooter: Scooter,
   search: Search,
+  seedling: Seedling,
   snack: Snack,
   taxi: Taxi,
   ticket: Ticket,

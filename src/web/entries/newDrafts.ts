@@ -1,4 +1,10 @@
-import type { ExpenseEntry, Lists, MoneyInEntry, TransferEntry } from '../../shared/api.ts';
+import type {
+  ExpenseEntry,
+  Lists,
+  MoneyInEntry,
+  SavingsEntry,
+  TransferEntry,
+} from '../../shared/api.ts';
 import { localNow } from '../localTime.ts';
 import type { Draft } from './draft.ts';
 
@@ -37,6 +43,17 @@ export function newMoneyInDraft(lists: Lists): Draft<MoneyInEntry> {
     subcategoryId: firstSubcategory?.id ?? '',
     receivedFrom: '',
     notes: '',
+  };
+}
+
+export function newSavingsDraft(lists: Lists): Draft<SavingsEntry> {
+  return {
+    ...newDraftBase(lists),
+    type: 'savings',
+    direction: 'add',
+    how: 'in_place',
+    subcategoryId: '',
+    toAccountId: null,
   };
 }
 

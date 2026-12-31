@@ -31,6 +31,8 @@ const CATEGORY_ICONS: Record<string, IconName> = {
   'Family Support': 'house',
   'Gifts & Occasions': 'gift',
   'Additional Earnings': 'coins',
+  Savings: 'seedling',
+  Investments: 'coins',
 };
 
 export function categoryIcon(categoryName: string): IconName {
@@ -39,6 +41,7 @@ export function categoryIcon(categoryName: string): IconName {
 
 export function entryIcon(entry: Entry, lists: Lists): IconName {
   if (entry.type === 'transfer') return 'transfer';
+  if (entry.type === 'savings') return 'seedling';
   for (const category of lists.categories) {
     const subcategory = category.subcategories.find(({ id }) => id === entry.subcategoryId);
     if (subcategory) return SUBCATEGORY_ICONS[subcategory.name] ?? categoryIcon(category.name);

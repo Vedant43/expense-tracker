@@ -26,6 +26,8 @@ export function describeItem(item: HistoryItem, lists: Lists): ItemDescription {
       return { ...base, out: getMyShare(item) };
     case 'money_in':
       return { ...base, in: item.amount };
+    case 'savings':
+      return { ...base, detail: `${amount} · ${detail}` };
     case 'transfer':
       return { ...base, detail: `${amount} moved · ${detail}` };
     case 'treat':

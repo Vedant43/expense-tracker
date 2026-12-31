@@ -25,7 +25,12 @@ it('asks what to add', async () => {
   const user = renderApp(signedInUser());
   await user.click(await screen.findByRole('button', { name: 'Add' }));
   const choices = within(screen.getByRole('dialog', { name: 'Add' })).getAllByRole('link');
-  expect(choices.map((choice) => choice.textContent)).toEqual(['Expense', 'Money In', 'Transfer']);
+  expect(choices.map((choice) => choice.textContent)).toEqual([
+    'Expense',
+    'Money In',
+    'Savings & Investments',
+    'Transfer',
+  ]);
   await user.click(screen.getByRole('link', { name: 'Expense' }));
   expect(window.location.pathname).toBe('/new/expense');
   expect(screen.queryByRole('dialog')).toBeNull();

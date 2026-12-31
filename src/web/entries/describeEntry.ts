@@ -47,6 +47,20 @@ export function describeEntry(entry: Entry, lists: Lists): EntryDescription {
         amount: `+${formatRupees(entry.amount)}`,
       };
     }
+    case 'savings': {
+      const subcategory = findSubcategoryName(lists, entry.subcategoryId);
+      const account = findName(lists.accounts, entry.accountId);
+      const destination = entry.toAccountId && findName(lists.accounts, entry.toAccountId);
+      return {
+        title: entry.description || subcategory,
+        detail: joinParts(
+          entry.direction === 'add' ? 'Saved' : 'Withdrawn',
+          entry.description && subcategory,
+          destination ? `${account} → ${destination}` : account,
+        ),
+        amount: formatRupees(entry.amount),
+      };
+    }
     case 'transfer': {
       const account = findName(lists.accounts, entry.accountId);
       const destination = findName(lists.accounts, entry.toAccountId);
