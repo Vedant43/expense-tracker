@@ -12,6 +12,8 @@ beforeAll(async () => {
 
 const save = () => screen.getByRole('button', { name: /^Save/ });
 
+const isPeopleOpen = () => screen.getByText('With people').closest('details')?.open;
+
 /** Opens a new expense called `description` and chooses Coffee. */
 async function startExpense(description: string) {
   const user = renderApp(signedInUser(), '/new/expense');
@@ -19,6 +21,9 @@ async function startExpense(description: string) {
   await user.click(screen.getByLabelText('Food & Drinks'));
   await user.click(screen.getByLabelText('Coffee'));
   await user.type(screen.getByLabelText('Description'), description);
+  expect(isPeopleOpen()).toBe(false);
+  await user.click(screen.getByText('With people'));
+  expect(isPeopleOpen()).toBe(true);
   return user;
 }
 
@@ -94,4 +99,5 @@ it('shows my treat again when it is edited', async () => {
   renderApp(me, `/entries/expense/${id}`);
   expect((await screen.findByLabelText<HTMLInputElement>('My treat')).checked).toBe(true);
   expect(screen.queryByLabelText('Their treat')).toBeNull();
+  expect(isPeopleOpen()).toBe(true);
 });
