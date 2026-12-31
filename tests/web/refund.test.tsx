@@ -10,7 +10,7 @@ const signedInUser = useSignedInUser();
 const readRows = () =>
   screen.getAllByRole('row').map((row) => [...row.children].map((cell) => cell.textContent));
 
-it('refunds part of an expense, shows the real cost, and can be deleted', async () => {
+it('refunds part of an expense and shows the real cost', async () => {
   const me = signedInUser();
   const shoes = await me.save(me.coffee({ amount: 2000, description: 'Shoes' }));
   const user = renderApp(me, `/entries/expense/${shoes.id}`);
@@ -20,6 +20,7 @@ it('refunds part of an expense, shows the real cost, and can be deleted', async 
   await user.click(screen.getByRole('button', { name: 'Save ₹500' }));
 
   expect(await screen.findByRole('heading', { name: 'Refunds' })).toBeTruthy();
+  expect(screen.getByText(/from before these refunds/)).toBeTruthy();
   const [refund] = await me.get<Refund[]>(`/api/refunds?bill=${shoes.id}`);
   await user.click(screen.getByRole('button', { name: 'Cancel' }));
   await user.click(await screen.findByRole('link', { name: 'History' }));
@@ -57,4 +58,24 @@ it('divides a refund of a shared bill in proportion, unless I change it', async 
   await user.click(screen.getByRole('button', { name: 'Save ₹90' }));
   await waitFor(() => expect(window.location.pathname).toBe('/'));
   expect(await me.get(`/api/people/${rahul}`)).toMatchObject({ owedToMe: 510 });
+});
+
+it('deletes a refund that was a mistake', async () => {
+  const me = signedInUser();
+  const shoes = await me.save(me.coffee({ amount: 2000 }));
+  await me.request('PUT', '/api/refunds', {
+    id: crypto.randomUUID(),
+    billId: shoes.id,
+    happenedAt: '2026-01-31T23:40:00',
+    amount: 500,
+    receivedBy: 'me',
+    accountId: me.idOf('SBI'),
+    shareReductions: [{ person: 'me', amount: 500 }],
+    choices: [],
+  });
+  const user = renderApp(me, `/entries/expense/${shoes.id}`);
+  await user.click(await screen.findByRole('button', { name: '31 Jan 2026' }));
+  await user.click(screen.getByRole('button', { name: 'Delete refund' }));
+  await waitFor(() => expect(screen.queryByRole('heading', { name: 'Refunds' })).toBeNull());
+  expect(await me.get(`/api/refunds?bill=${shoes.id}`)).toEqual([]);
 });

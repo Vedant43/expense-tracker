@@ -30,6 +30,7 @@ export function RefundList({ billId }: { billId: string }) {
           ))}
         </tbody>
       </table>
+      <p className="muted">The amounts above are from before these refunds.</p>
       {chosen && <DeleteRefund refund={chosen} onClose={() => setChosen(undefined)} />}
     </section>
   );
