@@ -4,6 +4,7 @@ import type { BillAmount, Lists, OpenItem, PersonDetails } from '../../shared/ap
 import { Sheet } from '../components/Sheet.tsx';
 import { formatRupees } from '../format.ts';
 import { localNow } from '../localTime.ts';
+import { newId } from '../newId.ts';
 import { allocateOldestFirst } from './allocate.ts';
 import { getItemTitle } from './itemTitle.ts';
 import { useSettle } from './useSettle.ts';
@@ -20,7 +21,7 @@ const total = (items: OpenItem[]) => sum(items.map(({ outstanding }) => Math.abs
 
 /** Every bill starts chosen. Whichever side is smaller decides the amount. */
 export function SetOffSheet({ person, theyOweMe, iOweThem, lists, onClose }: SetOffSheetProps) {
-  const [id] = useState(() => crypto.randomUUID());
+  const [id] = useState(newId);
   const [leftOut, setLeftOut] = useState<string[]>([]);
   const settling = useSettle(onClose);
 

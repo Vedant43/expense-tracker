@@ -12,6 +12,7 @@ import { toTotal } from '../entries/splitDraft.ts';
 import { formatRupees } from '../format.ts';
 import { useGoBack } from '../layout/useGoBack.ts';
 import { localNow } from '../localTime.ts';
+import { newId } from '../newId.ts';
 import { allocateOldestFirst, getPayableItems } from './allocate.ts';
 import { AllocationTable } from './AllocationTable.tsx';
 import { useSettle } from './useSettle.ts';
@@ -22,7 +23,7 @@ interface PaymentFormProps {
 }
 
 export function PaymentForm({ person, lists }: PaymentFormProps) {
-  const [id] = useState(() => crypto.randomUUID());
+  const [id] = useState(newId);
   const [direction, setDirection] = useState<Payment['direction']>(
     person.owedToMe === 0 && person.iOwe > 0 ? 'paid' : 'received',
   );

@@ -16,6 +16,7 @@ import { useGoBack } from '../layout/useGoBack.ts';
 import { localNow } from '../localTime.ts';
 import { OverpaidSheet } from '../people/OverpaidSheet.tsx';
 import { getPersonName } from '../people/personName.ts';
+import { newId } from '../newId.ts';
 import { getRemainingShares } from './remainingShares.ts';
 import { ShareReductions } from './ShareReductions.tsx';
 
@@ -27,7 +28,7 @@ interface RefundFormProps {
 }
 
 export function RefundForm({ expense, refunds, lists }: RefundFormProps) {
-  const [id] = useState(() => crypto.randomUUID());
+  const [id] = useState(newId);
   const [amount, setAmount] = useState('');
   const [happenedAt, setHappenedAt] = useState(localNow);
   const [receivedBy, setReceivedBy] = useState(ME);

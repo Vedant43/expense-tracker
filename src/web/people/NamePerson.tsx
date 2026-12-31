@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { Person } from '../../shared/api.ts';
 import { callApi } from '../api/client.ts';
 import { NameButton } from '../components/NameButton.tsx';
+import { newId } from '../newId.ts';
 
 interface NamePersonProps {
   label: string;
@@ -14,7 +15,7 @@ export function NamePerson({ label, person, onSaved }: NamePersonProps) {
   const queryClient = useQueryClient();
 
   async function save(name: string) {
-    const id = person?.id ?? crypto.randomUUID();
+    const id = person?.id ?? newId();
     await callApi('PUT', '/people', { id, name });
     await queryClient.invalidateQueries();
     onSaved?.(id);

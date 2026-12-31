@@ -4,6 +4,7 @@ import { ChoiceChips } from '../components/ChoiceChips.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { formatMonth, formatRupees } from '../format.ts';
 import { localNow } from '../localTime.ts';
+import { newId } from '../newId.ts';
 import { getItemTitle } from './itemTitle.ts';
 import { useSettle } from './useSettle.ts';
 
@@ -15,7 +16,7 @@ interface ForgiveSheetProps {
 }
 
 export function ForgiveSheet({ person, bills, lists, onClose }: ForgiveSheetProps) {
-  const [id] = useState(() => crypto.randomUUID());
+  const [id] = useState(newId);
   const [billId, setBillId] = useState(bills.length === 1 ? bills[0]!.id : '');
   const settling = useSettle(onClose);
   const bill = bills.find((item) => item.id === billId);

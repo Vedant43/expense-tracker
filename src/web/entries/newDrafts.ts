@@ -6,11 +6,12 @@ import type {
   TransferEntry,
 } from '../../shared/api.ts';
 import { localNow } from '../localTime.ts';
+import { newId } from '../newId.ts';
 import type { Draft } from './draft.ts';
 
 function newDraftBase(lists: Lists) {
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     version: 0,
     happenedAt: localNow(),
     amount: '',

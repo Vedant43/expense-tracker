@@ -8,6 +8,7 @@ import type {
 } from '../../shared/api.ts';
 import { ME } from '../../money/index.ts';
 import { localNow } from '../localTime.ts';
+import { newId } from '../newId.ts';
 
 /** An entry being filled in. The amount stays as typed until it is saved. */
 export type Draft<SavedEntry extends Entry> = Omit<SavedEntry, 'amount'> & { amount: string };
@@ -29,7 +30,7 @@ export function toDraft(entry: Entry): AnyDraft {
 
 /** A new entry with the same details, dated now. */
 export function toRepeatDraft(entry: Entry): AnyDraft {
-  return { ...toDraft(entry), id: crypto.randomUUID(), version: 0, happenedAt: localNow() };
+  return { ...toDraft(entry), id: newId(), version: 0, happenedAt: localNow() };
 }
 
 /** What is sent to the server. */
