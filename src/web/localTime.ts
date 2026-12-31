@@ -4,3 +4,8 @@ export function localNow(): string {
   const shifted = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
   return shifted.toISOString().slice(0, 19);
 }
+
+/** "YYYY-MM" */
+export function currentMonth(): string {
+  return localNow().slice(0, 7);
+}
