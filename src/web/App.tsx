@@ -1,5 +1,9 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { SignInPage } from './auth/SignInPage.tsx';
-import { useSession, useSignOut } from './auth/useSession.ts';
+import { useSession } from './auth/useSession.ts';
+import { ComingSoonPage } from './components/ComingSoonPage.tsx';
+import { AppLayout } from './layout/AppLayout.tsx';
+import { SettingsPage } from './settings/SettingsPage.tsx';
 
 export function App() {
   const session = useSession();
@@ -16,24 +20,20 @@ export function App() {
     );
   }
   if (!session.data) return <SignInPage />;
-  return <SignedInPage username={session.data.username} />;
-}
 
-/** Holds the place of the Home screen. */
-function SignedInPage({ username }: { username: string }) {
-  const signOut = useSignOut();
   return (
-    <main className="page">
-      <h1>Hisaab</h1>
-      <p>Signed in as {username}</p>
-      {signOut.isError && (
-        <p className="problem" role="alert">
-          {signOut.error.message}
-        </p>
-      )}
-      <button className="button" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
-        Sign out
-      </button>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route index element={<ComingSoonPage title="Home" />} />
+          <Route path="history" element={<ComingSoonPage title="History" />} />
+          <Route path="people" element={<ComingSoonPage title="People" />} />
+          <Route path="insights" element={<ComingSoonPage title="Insights" />} />
+          <Route path="new/:type" element={<ComingSoonPage title="New entry" />} />
+          <Route path="settings" element={<SettingsPage username={session.data.username} />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }

@@ -6,6 +6,7 @@
   --text: light-dark(#17201d, #e9efec);
   --text-muted: light-dark(#55625d, #a3b0ab);
   --border: light-dark(#7f8c87, #6c7a75);
+  --divider: light-dark(#d5dcd9, #323b38);
   --accent: light-dark(#0b6b4f, #6fd3ad);
   --on-accent: light-dark(#ffffff, #06251b);
   --problem: light-dark(#a3271b, #ffb4a8);
