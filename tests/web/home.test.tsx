@@ -42,7 +42,7 @@ it('repeats a usual coffee in two taps', async () => {
   const user = renderApp(me);
 
   await user.click(await screen.findByRole('link', { name: 'Usual coffee ₹30' }));
-  await user.click(await screen.findByRole('button', { name: 'Save' }));
+  await user.click(await screen.findByRole('button', { name: /^Save/ }));
   await waitFor(async () => expect(await findSavedEntries(me, 'Usual coffee')).toHaveLength(3));
 
   // It is now on today's page.

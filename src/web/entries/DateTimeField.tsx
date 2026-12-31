@@ -7,14 +7,13 @@ interface DateTimeFieldProps {
 
 export function DateTimeField({ value, onChange, invalid }: DateTimeFieldProps) {
   return (
-    <label className="field">
-      Date and time
-      <input
-        type="datetime-local"
-        value={value.slice(0, 16)}
-        onChange={(event) => onChange(event.target.value && `${event.target.value}:00`)}
-        aria-invalid={invalid}
-      />
-    </label>
+    <input
+      className="blank"
+      aria-label="Date and time"
+      type="datetime-local"
+      value={value.slice(0, 16)}
+      onChange={(event) => onChange(event.target.value && `${event.target.value}:00`)}
+      aria-invalid={invalid}
+    />
   );
 }

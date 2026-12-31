@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Category, CategoryKind } from '../../shared/api.ts';
 import { ChoiceChips } from '../components/ChoiceChips.tsx';
+import { CategoryTiles } from './CategoryTiles.tsx';
 
 interface SubcategoryPickerProps {
   kind: CategoryKind;
@@ -41,23 +42,12 @@ export function SubcategoryPicker({
 
   return (
     <>
-      <label className="field">
-        Category
-        <select
-          value={categoryId}
-          onChange={(event) => chooseCategory(event.target.value)}
-          aria-invalid={invalid && !categoryId}
-        >
-          <option value="" disabled>
-            Choose a category
-          </option>
-          {visibleCategories.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <CategoryTiles
+        categories={visibleCategories}
+        selectedId={categoryId}
+        onSelect={chooseCategory}
+        invalid={invalid && !categoryId}
+      />
       {categoryId && (
         <ChoiceChips
           label="Subcategory"

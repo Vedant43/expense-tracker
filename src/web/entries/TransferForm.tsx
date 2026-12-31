@@ -1,5 +1,5 @@
 import type { Lists, TransferEntry } from '../../shared/api.ts';
-import { TextField } from '../components/TextField.tsx';
+import { SentenceText } from '../components/SentenceText.tsx';
 import { AccountPicker } from './AccountPicker.tsx';
 import { AmountField } from './AmountField.tsx';
 import { DateTimeField } from './DateTimeField.tsx';
@@ -21,39 +21,47 @@ export function TransferForm({ lists, initialDraft }: TransferFormProps) {
   }
 
   return (
-    <EntryFormLayout onSave={save} isSaving={isSaving} problem={problem}>
+    <EntryFormLayout onSave={save} amount={draft.amount} isSaving={isSaving} problem={problem}>
       <AmountField
         value={draft.amount}
         onChange={(amount) => change({ amount })}
         invalid={isInvalid('amount')}
       />
-      <AccountPicker
-        label="From"
-        accounts={lists.accounts}
-        selectedId={draft.accountId}
-        onSelect={chooseSource}
-        invalid={isInvalid('accountId')}
-      />
-      <AccountPicker
-        label="To"
-        accounts={lists.accounts.filter(({ id }) => id !== draft.accountId)}
-        selectedId={draft.toAccountId}
-        onSelect={(toAccountId) => change({ toAccountId })}
-        invalid={isInvalid('toAccountId')}
-      />
-      <p className="muted">A transfer does not change your spending or Money In.</p>
-      <TextField
-        label="Description (optional)"
-        value={draft.description}
-        onChange={(description) => change({ description })}
-        maxLength={200}
-        suggestions={lists.suggestions.descriptions}
-      />
-      <DateTimeField
-        value={draft.happenedAt}
-        onChange={(happenedAt) => change({ happenedAt })}
-        invalid={isInvalid('happenedAt')}
-      />
+      <p className="sentence">
+        Moved from{' '}
+        <AccountPicker
+          label="From"
+          accounts={lists.accounts}
+          selectedId={draft.accountId}
+          onSelect={chooseSource}
+          invalid={isInvalid('accountId')}
+        />{' '}
+        to{' '}
+        <AccountPicker
+          label="To"
+          accounts={lists.accounts.filter(({ id }) => id !== draft.accountId)}
+          selectedId={draft.toAccountId}
+          onSelect={(toAccountId) => change({ toAccountId })}
+          invalid={isInvalid('toAccountId')}
+        />
+        <br />
+        on{' '}
+        <DateTimeField
+          value={draft.happenedAt}
+          onChange={(happenedAt) => change({ happenedAt })}
+          invalid={isInvalid('happenedAt')}
+        />
+        <br />
+        for{' '}
+        <SentenceText
+          label="Description"
+          value={draft.description}
+          onChange={(description) => change({ description })}
+          maxLength={200}
+          suggestions={lists.suggestions.descriptions}
+        />
+      </p>
+      <p className="muted">This does not change your spending or Money In.</p>
     </EntryFormLayout>
   );
 }

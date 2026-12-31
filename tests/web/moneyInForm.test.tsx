@@ -11,7 +11,7 @@ it('starts at Salary, so only the amount is needed', async () => {
   const user = renderApp(me, '/new/money_in');
 
   await user.type(await screen.findByLabelText('Amount'), '50000');
-  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await user.click(screen.getByRole('button', { name: /^Save/ }));
 
   await waitFor(() => expect(window.location.pathname).toBe('/'));
   expect(await findSavedEntries(me, '')).toMatchObject([

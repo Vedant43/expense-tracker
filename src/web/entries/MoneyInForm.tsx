@@ -1,5 +1,5 @@
 import type { Lists, MoneyInEntry } from '../../shared/api.ts';
-import { TextField } from '../components/TextField.tsx';
+import { SentenceText } from '../components/SentenceText.tsx';
 import { AccountPicker } from './AccountPicker.tsx';
 import { AmountField } from './AmountField.tsx';
 import { DateTimeField } from './DateTimeField.tsx';
@@ -18,7 +18,7 @@ export function MoneyInForm({ lists, initialDraft }: MoneyInFormProps) {
   const { draft, change, save, isSaving, problem, isInvalid } = useEntryForm(initialDraft);
 
   return (
-    <EntryFormLayout onSave={save} isSaving={isSaving} problem={problem}>
+    <EntryFormLayout onSave={save} amount={draft.amount} isSaving={isSaving} problem={problem}>
       <AmountField
         value={draft.amount}
         onChange={(amount) => change({ amount })}
@@ -31,38 +31,41 @@ export function MoneyInForm({ lists, initialDraft }: MoneyInFormProps) {
         onSelect={(subcategoryId) => change({ subcategoryId })}
         invalid={isInvalid('subcategoryId')}
       />
-      <AccountPicker
-        label="Received in"
-        accounts={lists.accounts}
-        selectedId={draft.accountId}
-        onSelect={(accountId) => change({ accountId })}
-        invalid={isInvalid('accountId')}
-      />
-      <DateTimeField
-        value={draft.happenedAt}
-        onChange={(happenedAt) => change({ happenedAt })}
-        invalid={isInvalid('happenedAt')}
-      />
-      <details className="more">
-        <summary>More details</summary>
-        <div className="form">
-          <TextField
-            label="Received from"
-            value={draft.receivedFrom}
-            onChange={(receivedFrom) => change({ receivedFrom })}
-            maxLength={200}
-            suggestions={lists.suggestions.senders}
-          />
-          <TextField
-            label="Description"
-            value={draft.description}
-            onChange={(description) => change({ description })}
-            maxLength={200}
-            suggestions={lists.suggestions.descriptions}
-          />
-          <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
-        </div>
-      </details>
+      <p className="sentence">
+        Received in{' '}
+        <AccountPicker
+          label="Received in"
+          accounts={lists.accounts}
+          selectedId={draft.accountId}
+          onSelect={(accountId) => change({ accountId })}
+          invalid={isInvalid('accountId')}
+        />{' '}
+        from{' '}
+        <SentenceText
+          label="Received from"
+          value={draft.receivedFrom}
+          onChange={(receivedFrom) => change({ receivedFrom })}
+          maxLength={200}
+          suggestions={lists.suggestions.senders}
+        />
+        <br />
+        on{' '}
+        <DateTimeField
+          value={draft.happenedAt}
+          onChange={(happenedAt) => change({ happenedAt })}
+          invalid={isInvalid('happenedAt')}
+        />
+        <br />
+        for{' '}
+        <SentenceText
+          label="Description"
+          value={draft.description}
+          onChange={(description) => change({ description })}
+          maxLength={200}
+          suggestions={lists.suggestions.descriptions}
+        />
+      </p>
+      <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
     </EntryFormLayout>
   );
 }

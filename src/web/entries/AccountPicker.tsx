@@ -1,5 +1,5 @@
 import type { Account } from '../../shared/api.ts';
-import { ChoiceChips } from '../components/ChoiceChips.tsx';
+import { SentenceSelect } from '../components/SentenceSelect.tsx';
 
 interface AccountPickerProps {
   label: string;
@@ -10,7 +10,7 @@ interface AccountPickerProps {
 }
 
 /** Archived accounts appear only when the entry already uses them. */
-export function AccountPicker({ accounts, ...chipsProps }: AccountPickerProps) {
-  const choices = accounts.filter(({ id, archived }) => !archived || id === chipsProps.selectedId);
-  return <ChoiceChips choices={choices} {...chipsProps} />;
+export function AccountPicker({ accounts, ...selectProps }: AccountPickerProps) {
+  const choices = accounts.filter(({ id, archived }) => !archived || id === selectProps.selectedId);
+  return <SentenceSelect choices={choices} {...selectProps} />;
 }

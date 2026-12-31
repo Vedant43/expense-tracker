@@ -214,11 +214,16 @@
   display: flex;
   flex-wrap: wrap;
   column-gap: 1.5rem;
-  padding-bottom: 1rem;
+  padding-bottom: 0.75rem;
 }
 
-.usuals h2 {
+.usuals h2,
+.home .usuals h2 {
   flex-basis: 100%;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
 .usuals a {

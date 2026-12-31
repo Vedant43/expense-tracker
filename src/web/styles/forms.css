@@ -10,8 +10,8 @@
 }
 
 .field input,
-.field select,
-.field textarea {
+.field textarea,
+.more textarea {
   width: 100%;
   min-height: 3rem;
   padding: 0.5rem 0.75rem;
@@ -50,93 +50,6 @@
 [aria-invalid='true'],
 [data-invalid='true'] {
   outline: 2px solid var(--problem);
-}
-
-.amount {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 0.5rem;
-  font-size: 2.5rem;
-  font-weight: 700;
-}
-
-.amount label {
-  flex-basis: 100%;
-  color: var(--text-muted);
-  font-size: 1rem;
-  font-weight: 400;
-}
-
-.amount input {
-  flex: 1;
-  min-width: 0;
-  padding: 0 0.25rem;
-  border: 0;
-  border-bottom: 2px solid var(--line-strong);
-  background: none;
-  color: var(--text);
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-}
-
-.chips legend {
-  margin-bottom: 0.25rem;
-  padding: 0;
-  color: var(--text-muted);
-}
-
-.chip {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0.25rem 1rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  background: var(--background);
-  cursor: pointer;
-}
-
-/* The radio button is hidden but still works with the keyboard. */
-.chip input {
-  position: absolute;
-  opacity: 0;
-}
-
-.chip:has(:checked) {
-  border-color: var(--accent);
-  background: var(--button);
-  color: var(--on-button);
-  font-weight: 600;
-}
-
-.chip:has(:focus-visible) {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.more summary {
-  padding-block: 0.75rem;
-  color: var(--accent);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.form-footer {
-  position: sticky;
-  bottom: 0;
-  display: grid;
-  gap: 0.5rem;
-  padding-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
-  background: var(--background);
 }
 
 a.button {

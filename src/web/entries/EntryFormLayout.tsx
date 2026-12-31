@@ -1,21 +1,31 @@
 import type { ReactNode, SubmitEvent } from 'react';
+import { formatRupees } from '../format.ts';
+import { parseAmount } from './draft.ts';
 
 interface EntryFormLayoutProps {
   onSave: () => void;
+  /** As typed, to show on the Save button. */
+  amount: string;
   isSaving: boolean;
   problem: string | undefined;
   children: ReactNode;
 }
 
 /** Keeps Save, and the reason a save failed, always in view. */
-export function EntryFormLayout({ onSave, isSaving, problem, children }: EntryFormLayoutProps) {
+export function EntryFormLayout({
+  onSave,
+  amount,
+  isSaving,
+  problem,
+  children,
+}: EntryFormLayoutProps) {
   function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
     onSave();
   }
 
   return (
-    <form className="form" onSubmit={handleSubmit}>
+    <form className="entry-form" onSubmit={handleSubmit}>
       {children}
       <div className="form-footer">
         {problem && (
@@ -24,9 +34,14 @@ export function EntryFormLayout({ onSave, isSaving, problem, children }: EntryFo
           </p>
         )}
         <button className="button" disabled={isSaving}>
-          {isSaving ? 'Saving…' : 'Save'}
+          {isSaving ? 'Saving…' : saveLabel(amount)}
         </button>
       </div>
     </form>
   );
+}
+
+function saveLabel(typedAmount: string): string {
+  const amount = parseAmount(typedAmount);
+  return Number.isInteger(amount) && amount > 0 ? `Save ${formatRupees(amount)}` : 'Save';
 }

@@ -129,8 +129,14 @@
   display: inline-grid;
   place-items: center;
   min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
   font-weight: 600;
   font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .visually-hidden {

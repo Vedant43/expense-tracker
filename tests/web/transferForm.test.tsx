@@ -11,17 +11,17 @@ it('never offers the same account on both sides', async () => {
   const user = renderApp(me, '/new/transfer');
 
   await user.type(await screen.findByLabelText('Amount'), '2000');
-  const from = within(screen.getByRole('group', { name: 'From' }));
-  const to = within(screen.getByRole('group', { name: 'To' }));
-  expect(to.queryByLabelText('SBI')).toBeNull();
+  const from = screen.getByLabelText('From');
+  const to = screen.getByLabelText('To');
+  expect(within(to).queryByRole('option', { name: 'SBI' })).toBeNull();
 
-  await user.click(to.getByLabelText('Cash'));
-  await user.click(from.getByLabelText('Cash'));
-  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await user.selectOptions(to, 'Cash');
+  await user.selectOptions(from, 'Cash');
+  await user.click(screen.getByRole('button', { name: /^Save/ }));
   expect((await screen.findByRole('alert')).textContent).toBe('Choose the account it goes to.');
 
-  await user.click(to.getByLabelText('PNB'));
-  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await user.selectOptions(to, 'PNB');
+  await user.click(screen.getByRole('button', { name: /^Save/ }));
   await waitFor(() => expect(window.location.pathname).toBe('/'));
   expect(await findSavedEntries(me, '')).toMatchObject([
     { amount: 2000, accountId: me.idOf('Cash'), toAccountId: me.idOf('PNB') },

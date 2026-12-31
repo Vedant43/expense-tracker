@@ -8,6 +8,7 @@ import '@fontsource-variable/familjen-grotesk';
 import './styles/theme.css';
 import './styles/base.css';
 import './styles/forms.css';
+import './styles/entryForm.css';
 import './styles/layout.css';
 import './styles/overview.css';
 

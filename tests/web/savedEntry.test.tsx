@@ -17,7 +17,7 @@ it('edits an entry in place', async () => {
   expect(screen.getByLabelText<HTMLInputElement>('Coffee').checked).toBe(true);
   await user.clear(amount);
   await user.type(amount, '45');
-  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await user.click(screen.getByRole('button', { name: /^Save/ }));
 
   await waitFor(() => expect(window.location.pathname).toBe('/'));
   expect(await findSavedEntries(me, 'Edited coffee')).toEqual([
@@ -31,7 +31,7 @@ it('repeats an entry as a new one dated now', async () => {
   const user = renderApp(me, `/entries/expense/${coffee.id}/repeat`);
 
   await amountField();
-  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await user.click(screen.getByRole('button', { name: /^Save/ }));
 
   await waitFor(() => expect(window.location.pathname).toBe('/'));
   const [copy, original] = await findSavedEntries(me, 'Repeated coffee');

@@ -8,7 +8,7 @@ export function EntryPageLayout({ title, children }: { title: string; children: 
   return (
     <main className="app-content">
       <PageHeader title={title}>
-        <button className="button button-quiet" onClick={goBack}>
+        <button className="text-button" onClick={goBack}>
           Cancel
         </button>
       </PageHeader>

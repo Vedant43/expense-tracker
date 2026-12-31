@@ -1,5 +1,3 @@
-import { useId } from 'react';
-
 interface AmountFieldProps {
   value: string;
   onChange: (value: string) => void;
@@ -7,13 +5,11 @@ interface AmountFieldProps {
 }
 
 export function AmountField({ value, onChange, invalid }: AmountFieldProps) {
-  const inputId = useId();
   return (
     <div className="amount">
-      <label htmlFor={inputId}>Amount</label>
       <span aria-hidden="true">₹</span>
       <input
-        id={inputId}
+        aria-label="Amount"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         inputMode="numeric"
