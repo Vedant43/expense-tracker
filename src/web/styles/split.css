@@ -1,0 +1,86 @@
+/* Who was there, who paid, and what that means. */
+.entry-form .titled-chips {
+  padding-block: 0.25rem;
+}
+
+.entry-form .titled-chips legend {
+  position: static;
+  clip-path: none;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.add-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+}
+
+.add-person .problem {
+  flex-basis: 100%;
+}
+
+.split-table {
+  width: calc(100% + 2rem);
+  margin-inline: -1rem;
+  border-collapse: collapse;
+}
+
+.split-table th {
+  padding: 0.4rem 1rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+.split-table thead th {
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.split-table thead th + th {
+  text-align: right;
+}
+
+.split-table tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.split-table td {
+  width: 6.5rem;
+  padding: 0.3rem 1rem 0.3rem 0.6rem;
+  border-left: 1px solid var(--line);
+}
+
+.split-table input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: none;
+  font-weight: 600;
+  text-align: right;
+}
+
+.split-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.25rem;
+  margin: 0;
+}
+
+.split-summary {
+  margin-inline: -1rem;
+  padding: 0.6rem 1rem;
+  border-block: 1px solid var(--line);
+  background: var(--selected);
+}
+
+.split-summary p {
+  margin: 0;
+}

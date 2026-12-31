@@ -8,6 +8,8 @@ interface EntryFormLayoutProps {
   amount: string;
   isSaving: boolean;
   problem: string | undefined;
+  /** Shown above the Save button. */
+  summary?: ReactNode;
   children: ReactNode;
 }
 
@@ -17,6 +19,7 @@ export function EntryFormLayout({
   amount,
   isSaving,
   problem,
+  summary,
   children,
 }: EntryFormLayoutProps) {
   function handleSubmit(event: SubmitEvent) {
@@ -28,6 +31,7 @@ export function EntryFormLayout({
     <form className="entry-form" onSubmit={handleSubmit}>
       {children}
       <div className="form-footer">
+        {summary}
         {problem && (
           <p className="problem" role="alert">
             {problem}

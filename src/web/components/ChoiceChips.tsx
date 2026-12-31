@@ -11,6 +11,7 @@ interface ChoiceChipsProps<Id extends string> {
   selectedId: Id;
   onSelect: (id: Id) => void;
   invalid?: boolean;
+  className?: string;
 }
 
 /** One choice from a short list, all visible at once. */
@@ -20,10 +21,11 @@ export function ChoiceChips<Id extends string>({
   selectedId,
   onSelect,
   invalid = false,
+  className = '',
 }: ChoiceChipsProps<Id>) {
   const groupName = useId();
   return (
-    <fieldset className="chips" data-invalid={invalid}>
+    <fieldset className={`chips ${className}`} data-invalid={invalid}>
       <legend>{label}</legend>
       {choices.map(({ id, name }) => (
         <label key={id} className="chip">

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Lists } from '../../shared/api.ts';
 import type { AnyDraft } from './draft.ts';
 import { ExpenseForm } from './ExpenseForm.tsx';
@@ -10,16 +11,19 @@ interface EntryFormProps {
   initialDraft: AnyDraft;
 }
 
-/** The right form for the type of entry. */
+/** The right form for the type of entry. A new expense can still turn into a treat. */
 export function EntryForm({ lists, initialDraft }: EntryFormProps) {
-  switch (initialDraft.type) {
+  const [draft, setDraft] = useState(initialDraft);
+  const switchable = draft.version === 0 ? { onSwitch: setDraft } : {};
+
+  switch (draft.type) {
     case 'expense':
-      return <ExpenseForm lists={lists} initialDraft={initialDraft} />;
+      return <ExpenseForm lists={lists} initialDraft={draft} {...switchable} />;
     case 'treat':
-      return <TreatForm lists={lists} initialDraft={initialDraft} />;
+      return <TreatForm lists={lists} initialDraft={draft} {...switchable} />;
     case 'money_in':
-      return <MoneyInForm lists={lists} initialDraft={initialDraft} />;
+      return <MoneyInForm lists={lists} initialDraft={draft} />;
     case 'transfer':
-      return <TransferForm lists={lists} initialDraft={initialDraft} />;
+      return <TransferForm lists={lists} initialDraft={draft} />;
   }
 }

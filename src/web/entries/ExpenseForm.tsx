@@ -1,29 +1,83 @@
+import { useState } from 'react';
+import { ME } from '../../money/index.ts';
 import type { ExpenseEntry, Lists } from '../../shared/api.ts';
 import { SentenceText } from '../components/SentenceText.tsx';
+import { PeoplePicker } from '../people/PeoplePicker.tsx';
 import { AccountPicker } from './AccountPicker.tsx';
 import { AmountField } from './AmountField.tsx';
 import { DateTimeField } from './DateTimeField.tsx';
-import type { Draft } from './draft.ts';
+import type { AnyDraft, Draft } from './draft.ts';
 import { EntryFormLayout } from './EntryFormLayout.tsx';
 import { NotesField } from './NotesField.tsx';
+import { PayModeChips, type PayChoice } from './PayModeChips.tsx';
+import {
+  getOthers,
+  getPayMode,
+  resizeSplit,
+  splitBetween,
+  toTotal,
+  type PayMode,
+} from './splitDraft.ts';
+import { SplitSummary } from './SplitSummary.tsx';
+import { SplitTable } from './SplitTable.tsx';
 import { SubcategoryPicker } from './SubcategoryPicker.tsx';
+import { toTreatDraft } from './switchDraft.ts';
 import { useEntryForm } from './useEntryForm.ts';
 
 interface ExpenseFormProps {
   lists: Lists;
   initialDraft: Draft<ExpenseEntry>;
+  /** Given while the expense can still become a treat. */
+  onSwitch?: (draft: AnyDraft) => void;
 }
 
-export function ExpenseForm({ lists, initialDraft }: ExpenseFormProps) {
+export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps) {
   const { draft, change, save, isSaving, problem, isInvalid } = useEntryForm(initialDraft);
+  const [payMode, setPayMode] = useState<PayMode>(() => getPayMode(initialDraft));
+  const others = getOthers(draft);
+  const iPay = draft.split?.find(({ person }) => person === ME)?.paid !== 0;
+
+  function changeAmount(amount: string) {
+    const split = draft.split && resizeSplit(draft.split, payMode, draft.amount, amount);
+    change({ amount, split });
+  }
+
+  function choosePeople(ids: string[]) {
+    const mode = ids.length === 0 ? 'own' : payMode;
+    setPayMode(mode);
+    change(splitBetween(ids, mode, draft.amount));
+  }
+
+  function choosePayMode(choice: PayChoice) {
+    if (choice === 'theirs') {
+      onSwitch?.(toTreatDraft(draft));
+      return;
+    }
+    setPayMode(choice);
+    change(splitBetween(others, choice, draft.amount));
+  }
 
   return (
-    <EntryFormLayout onSave={save} amount={draft.amount} isSaving={isSaving} problem={problem}>
-      <AmountField
-        value={draft.amount}
-        onChange={(amount) => change({ amount })}
-        invalid={isInvalid('amount')}
-      />
+    <EntryFormLayout
+      onSave={save}
+      amount={draft.amount}
+      isSaving={isSaving}
+      problem={problem}
+      summary={
+        others.length > 0 && (
+          <SplitSummary
+            people={lists.people}
+            total={toTotal(draft.amount)}
+            mode={payMode}
+            split={draft.split}
+          />
+        )
+      }
+    >
+      {others.length > 0 && (
+        <p className="amount-note">{payMode === 'own' ? 'My amount' : 'Whole bill'}</p>
+      )}
+      <AmountField value={draft.amount} onChange={changeAmount} invalid={isInvalid('amount')} />
       <SubcategoryPicker
         kind="expense"
         categories={lists.categories}
@@ -32,14 +86,18 @@ export function ExpenseForm({ lists, initialDraft }: ExpenseFormProps) {
         invalid={isInvalid('subcategoryId')}
       />
       <p className="sentence">
-        Paid from{' '}
-        <AccountPicker
-          label="Paid from"
-          accounts={lists.accounts}
-          selectedId={draft.accountId ?? ''}
-          onSelect={(accountId) => change({ accountId })}
-          invalid={isInvalid('accountId')}
-        />{' '}
+        {iPay && (
+          <>
+            Paid from{' '}
+            <AccountPicker
+              label="Paid from"
+              accounts={lists.accounts}
+              selectedId={draft.accountId ?? ''}
+              onSelect={(accountId) => change({ accountId })}
+              invalid={isInvalid('accountId')}
+            />{' '}
+          </>
+        )}
         at{' '}
         <SentenceText
           label="Place"
@@ -65,6 +123,28 @@ export function ExpenseForm({ lists, initialDraft }: ExpenseFormProps) {
           suggestions={lists.suggestions.descriptions}
         />
       </p>
+      <PeoplePicker
+        people={lists.people}
+        selectedIds={others}
+        onChange={choosePeople}
+        invalid={isInvalid('people')}
+      />
+      {others.length > 0 && (
+        <PayModeChips
+          selected={payMode}
+          onSelect={choosePayMode}
+          offerTheirTreat={onSwitch !== undefined}
+        />
+      )}
+      {payMode === 'cover' && draft.split && (
+        <SplitTable
+          people={lists.people}
+          amount={draft.amount}
+          split={draft.split}
+          onChange={(split) => change({ split })}
+          invalid={isInvalid('split')}
+        />
+      )}
       <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
     </EntryFormLayout>
   );

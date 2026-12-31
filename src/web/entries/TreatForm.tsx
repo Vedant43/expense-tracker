@@ -3,21 +3,29 @@ import { SentenceSelect } from '../components/SentenceSelect.tsx';
 import { SentenceText } from '../components/SentenceText.tsx';
 import { AmountField } from './AmountField.tsx';
 import { DateTimeField } from './DateTimeField.tsx';
-import type { Draft } from './draft.ts';
+import type { AnyDraft, Draft } from './draft.ts';
 import { EntryFormLayout } from './EntryFormLayout.tsx';
 import { NotesField } from './NotesField.tsx';
+import { PayModeChips, type PayChoice } from './PayModeChips.tsx';
 import { SubcategoryPicker } from './SubcategoryPicker.tsx';
+import { toExpenseDraft } from './switchDraft.ts';
 import { useEntryForm } from './useEntryForm.ts';
 
 interface TreatFormProps {
   lists: Lists;
   initialDraft: Draft<TreatEntry>;
+  /** Given while the treat can still become an expense. */
+  onSwitch?: (draft: AnyDraft) => void;
 }
 
 /** Somebody paid for me and wants nothing back, so there is no account to choose. */
-export function TreatForm({ lists, initialDraft }: TreatFormProps) {
+export function TreatForm({ lists, initialDraft, onSwitch }: TreatFormProps) {
   const { draft, change, save, isSaving, problem, isInvalid } = useEntryForm(initialDraft);
   const people = lists.people.filter(({ id, archived }) => !archived || id === draft.giverId);
+
+  function choosePayMode(choice: PayChoice) {
+    if (choice !== 'theirs') onSwitch?.(toExpenseDraft(draft, choice, lists));
+  }
 
   return (
     <EntryFormLayout onSave={save} amount="" isSaving={isSaving} problem={problem}>
@@ -68,6 +76,7 @@ export function TreatForm({ lists, initialDraft }: TreatFormProps) {
           suggestions={lists.suggestions.descriptions}
         />
       </p>
+      {onSwitch && <PayModeChips selected="theirs" onSelect={choosePayMode} offerTheirTreat />}
       <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
     </EntryFormLayout>
   );
