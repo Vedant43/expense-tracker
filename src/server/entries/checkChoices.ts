@@ -1,9 +1,10 @@
 import type { Entry } from '../../shared/api.ts';
 import type { Transaction } from '../database/connection.ts';
+import { ME } from '../../shared/split.ts';
 import { RequestError } from '../errors.ts';
 
 /**
- * Checks that the chosen accounts and subcategory still exist. Archived ones are
+ * Checks that the chosen accounts, people and subcategory still exist. Archived ones are
  * accepted only when the saved entry already uses them.
  */
 export async function checkChoices(
@@ -11,7 +12,8 @@ export async function checkChoices(
   entry: Entry,
   savedEntry: Entry | undefined,
 ): Promise<void> {
-  await checkAccount(tx, 'accountId', entry.accountId, savedEntry);
+  if (entry.accountId) await checkAccount(tx, 'accountId', entry.accountId, savedEntry);
+  await checkPeople(tx, entry, savedEntry);
   if (entry.type === 'transfer') {
     await checkAccount(tx, 'toAccountId', entry.toAccountId, savedEntry);
   } else {
@@ -21,6 +23,32 @@ export async function checkChoices(
 
 const alreadyUses = (savedEntry: Entry | undefined, id: string) =>
   savedEntry !== undefined && Object.values(savedEntry).includes(id);
+
+/** Everyone on the entry except me. */
+function getPeopleOn(entry: Entry | undefined): string[] {
+  if (entry?.type !== 'expense') return [];
+  const splitPeople = entry.split?.map(({ person }) => person) ?? [];
+  return [...entry.companions, ...splitPeople.filter((person) => person !== ME)];
+}
+
+async function checkPeople(
+  tx: Transaction,
+  entry: Entry,
+  savedEntry: Entry | undefined,
+): Promise<void> {
+  const people = getPeopleOn(entry);
+  if (people.length === 0) return;
+
+  const alreadyThere = getPeopleOn(savedEntry);
+  const available = await tx.query<{ id: string }>(
+    'SELECT id FROM people WHERE id = ANY ($1::uuid[]) AND (NOT archived OR id = ANY ($2::uuid[]))',
+    [people, alreadyThere],
+  );
+  if (available.length < people.length) {
+    const message = 'Somebody on this entry is no longer in your list of people.';
+    throw new RequestError(400, 'BAD_PERSON', message, 'people');
+  }
+}
 
 async function checkAccount(
   tx: Transaction,

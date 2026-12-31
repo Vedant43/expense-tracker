@@ -1,33 +1,45 @@
-import type { Entry, EntryList, EntryType } from '../../shared/api.ts';
+import type { Entry, EntryList, EntryType, SplitPart } from '../../shared/api.ts';
 import type { Transaction } from '../database/connection.ts';
 
 /**
  * Every entry in one shape, whichever table it is stored in.
  *
- * Each expense has one category and one payer for now. Splits come with People.
+ * Each expense has one category for now. `split` stays empty when it is only mine.
  */
 const ALL_ENTRIES_SQL = `
   SELECT 'expense' AS type, b.id, b.version, b.happened_at, b.total AS amount,
          p.account_id, NULL::uuid AS to_account_id, l.subcategory_id,
-         b.description, b.place, b.notes, '' AS received_from
+         b.description, b.place, b.notes, '' AS received_from,
+         coalesce((SELECT json_agg(person_id ORDER BY person_id)
+                     FROM bill_companions WHERE bill_id = b.id), '[]') AS companions,
+         (SELECT json_agg(json_build_object('person', coalesce(s.person_id::text, 'me'),
+                                            'share', s.amount,
+                                            'paid', coalesce(paid.amount, 0))
+                          ORDER BY s.position)
+            FROM bill_shares s
+            LEFT JOIN bill_payments paid ON paid.bill_id = s.bill_id
+                                        AND paid.person_id IS NOT DISTINCT FROM s.person_id
+           WHERE s.bill_id = b.id
+          HAVING count(*) > 1) AS split
     FROM bills b
     JOIN bill_lines l    ON l.bill_id = b.id AND l.position = 1
-    JOIN bill_payments p ON p.bill_id = b.id AND p.position = 1
+    LEFT JOIN bill_payments p ON p.bill_id = b.id AND p.person_id IS NULL
   UNION ALL
   SELECT 'money_in', id, version, happened_at, amount,
          account_id, NULL, subcategory_id,
-         description, '', notes, received_from
+         description, '', notes, received_from, NULL, NULL
     FROM money_in
   UNION ALL
   SELECT 'transfer', id, version, happened_at, amount,
          from_account_id, to_account_id, NULL,
-         description, '', '', ''
+         description, '', '', '', NULL, NULL
     FROM transfers`;
 
 // A filter left as NULL matches everything.
 const FIND_ENTRIES_SQL = `
   SELECT e.type, e.id, e.version, e.amount, e.account_id, e.to_account_id, e.subcategory_id,
          e.description, e.place, e.notes, e.received_from,
+         e.companions, e.split,
          to_char(e.happened_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS happened_at
     FROM (${ALL_ENTRIES_SQL}) e
     LEFT JOIN subcategories s ON s.id = e.subcategory_id
@@ -47,13 +59,15 @@ interface EntryRow {
   version: number;
   happened_at: string;
   amount: number;
-  account_id: string;
+  account_id: string | null;
   to_account_id: string | null;
   subcategory_id: string | null;
   description: string;
   place: string;
   notes: string;
   received_from: string;
+  companions: string[] | null;
+  split: SplitPart[] | null;
 }
 
 export interface EntryFilter {
@@ -97,7 +111,6 @@ function toEntry(row: EntryRow): Entry {
     version: row.version,
     happenedAt: row.happened_at,
     amount: row.amount,
-    accountId: row.account_id,
     description: row.description,
   };
   switch (row.type) {
@@ -105,19 +118,28 @@ function toEntry(row: EntryRow): Entry {
       return {
         ...base,
         type: 'expense',
+        accountId: row.account_id,
         subcategoryId: row.subcategory_id!,
         place: row.place,
         notes: row.notes,
+        companions: row.companions ?? [],
+        split: row.split,
       };
     case 'money_in':
       return {
         ...base,
         type: 'money_in',
+        accountId: row.account_id!,
         subcategoryId: row.subcategory_id!,
         receivedFrom: row.received_from,
         notes: row.notes,
       };
     case 'transfer':
-      return { ...base, type: 'transfer', toAccountId: row.to_account_id! };
+      return {
+        ...base,
+        type: 'transfer',
+        accountId: row.account_id!,
+        toAccountId: row.to_account_id!,
+      };
   }
 }

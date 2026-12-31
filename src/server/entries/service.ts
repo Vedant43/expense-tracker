@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import type { Entry, EntryType } from '../../shared/api.ts';
 import {
   isDuplicateKeyError,
@@ -54,7 +55,7 @@ async function saveInTransaction(tx: Transaction, userId: string, entry: Entry):
   }
 
   await checkChoices(tx, entry, savedEntry);
-  if (savedEntry) await updateEntry(tx, entry);
+  if (savedEntry) await updateEntry(tx, userId, entry);
   else await insertEntry(tx, userId, entry);
   return { ...entry, version: entry.version + 1 };
 }
@@ -86,10 +87,7 @@ async function lockEntry(
 }
 
 function hasSameContent(first: Entry, second: Entry): boolean {
-  const secondValues = new Map<string, unknown>(Object.entries(second));
-  return Object.entries(first).every(
-    ([field, value]) => field === 'version' || secondValues.get(field) === value,
-  );
+  return isDeepStrictEqual({ ...first, version: 0 }, { ...second, version: 0 });
 }
 
 function insertEntry(tx: Transaction, userId: string, entry: Entry): Promise<void> {
@@ -103,10 +101,10 @@ function insertEntry(tx: Transaction, userId: string, entry: Entry): Promise<voi
   }
 }
 
-function updateEntry(tx: Transaction, entry: Entry): Promise<void> {
+function updateEntry(tx: Transaction, userId: string, entry: Entry): Promise<void> {
   switch (entry.type) {
     case 'expense':
-      return updateExpense(tx, entry);
+      return updateExpense(tx, userId, entry);
     case 'money_in':
       return updateMoneyIn(tx, entry);
     case 'transfer':

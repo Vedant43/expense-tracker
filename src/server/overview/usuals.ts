@@ -11,7 +11,8 @@ const LEAST_REPEATS = 2;
 export function findUsuals(entries: Entry[]): ExpenseEntry[] {
   const habits = new Map<string, { latest: ExpenseEntry; count: number }>();
   for (const entry of entries) {
-    if (entry.type !== 'expense') continue;
+    // A split depends on who was there, so it is not a habit to repeat in one tap.
+    if (entry.type !== 'expense' || entry.split) continue;
     const key = JSON.stringify([entry.subcategoryId, entry.description, entry.place]);
     const habit = habits.get(key);
     if (habit) habit.count += 1;

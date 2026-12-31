@@ -1,8 +1,11 @@
 import { z } from 'zod';
 import type { Entry } from '../../shared/api.ts';
+import { ME } from '../../shared/split.ts';
 import { RequestError } from '../errors.ts';
+import { checkSplit } from './checkSplit.ts';
 
 const MAX_AMOUNT = 1_000_000_000_000;
+const MAX_PEOPLE = 50;
 /** Device clocks are never perfectly in step with the server. */
 const CLOCK_TOLERANCE_MINUTES = 5;
 
@@ -26,21 +29,37 @@ const baseFields = {
     .int('Enter whole rupees.')
     .min(1, 'Enter an amount of at least ₹1.')
     .max(MAX_AMOUNT, 'This amount is too large.'),
-  accountId: choice('Choose an account.'),
   description: text(200),
 };
+
+const accountId = choice('Choose an account.');
+const rupees = z.int('Enter whole rupees.').min(0, 'An amount cannot be negative.').max(MAX_AMOUNT);
+
+const splitPartSchema = z.strictObject({
+  person: z.union([z.literal(ME), z.uuid()]),
+  share: rupees,
+  paid: rupees,
+});
 
 const expenseSchema = z.strictObject({
   ...baseFields,
   type: z.literal('expense'),
+  accountId: accountId.nullable(),
   subcategoryId: choice('Choose a category and subcategory.'),
   place: text(200),
   notes: text(2000),
+  // In a fixed order, so the same people always count as the same entry.
+  companions: z
+    .array(z.uuid())
+    .max(MAX_PEOPLE)
+    .transform((ids) => [...new Set(ids)].sort()),
+  split: z.array(splitPartSchema).min(2, 'Choose who was there.').max(MAX_PEOPLE).nullable(),
 });
 
 const moneyInSchema = z.strictObject({
   ...baseFields,
   type: z.literal('money_in'),
+  accountId,
   subcategoryId: choice('Choose a category and subcategory.'),
   receivedFrom: text(200),
   notes: text(2000),
@@ -49,6 +68,7 @@ const moneyInSchema = z.strictObject({
 const transferSchema = z.strictObject({
   ...baseFields,
   type: z.literal('transfer'),
+  accountId,
   toAccountId: choice('Choose the account it goes to.'),
 });
 
@@ -71,6 +91,7 @@ export function parseEntry(input: unknown, localNow: string): Entry {
     const message = 'Choose two different accounts.';
     throw new RequestError(400, 'SAME_ACCOUNT', message, 'toAccountId');
   }
+  if (entry.type === 'expense') checkSplit(entry);
   return entry;
 }
 

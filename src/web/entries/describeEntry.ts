@@ -9,7 +9,7 @@ export interface EntryDescription {
 
 /** Says in words what kind of entry it is, so colour is never needed to tell. */
 export function describeEntry(entry: Entry, lists: Lists): EntryDescription {
-  const account = findName(lists.accounts, entry.accountId);
+  const account = entry.accountId ? findName(lists.accounts, entry.accountId) : '';
   const amount = formatRupees(entry.amount);
 
   switch (entry.type) {

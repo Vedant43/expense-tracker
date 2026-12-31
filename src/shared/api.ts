@@ -20,19 +20,35 @@ interface EntryBase {
   happenedAt: string;
   /** Whole rupees. */
   amount: number;
-  accountId: string;
   description: string;
+}
+
+/** One person's part of a bill. */
+export interface SplitPart {
+  /** The id of a person, or "me". */
+  person: string;
+  /** What they are responsible for. */
+  share: number;
+  /** What they actually paid. */
+  paid: number;
 }
 
 export interface ExpenseEntry extends EntryBase {
   type: 'expense';
+  /** Where my money came from. Empty when others paid for everything. */
+  accountId: string | null;
   subcategoryId: string;
   place: string;
   notes: string;
+  /** People who were there and paid for themselves. They never create a debt. */
+  companions: string[];
+  /** Set when somebody paid for somebody else. Shares and payments add up to the amount. */
+  split: SplitPart[] | null;
 }
 
 export interface MoneyInEntry extends EntryBase {
   type: 'money_in';
+  accountId: string;
   subcategoryId: string;
   receivedFrom: string;
   notes: string;
@@ -40,6 +56,7 @@ export interface MoneyInEntry extends EntryBase {
 
 export interface TransferEntry extends EntryBase {
   type: 'transfer';
+  accountId: string;
   toAccountId: string;
 }
 

@@ -14,7 +14,15 @@ function newDraftBase(lists: Lists) {
 }
 
 export function newExpenseDraft(lists: Lists): Draft<ExpenseEntry> {
-  return { ...newDraftBase(lists), type: 'expense', subcategoryId: '', place: '', notes: '' };
+  return {
+    ...newDraftBase(lists),
+    type: 'expense',
+    subcategoryId: '',
+    place: '',
+    notes: '',
+    companions: [],
+    split: null,
+  };
 }
 
 /** Starts at the first choice in the lists, which is Employment → Salary. */

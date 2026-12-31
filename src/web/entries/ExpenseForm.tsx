@@ -36,7 +36,7 @@ export function ExpenseForm({ lists, initialDraft }: ExpenseFormProps) {
         <AccountPicker
           label="Paid from"
           accounts={lists.accounts}
-          selectedId={draft.accountId}
+          selectedId={draft.accountId ?? ''}
           onSelect={(accountId) => change({ accountId })}
           invalid={isInvalid('accountId')}
         />{' '}

@@ -50,6 +50,8 @@ export class SignedInUser extends TestClient {
       subcategoryId: this.idOf('expense:Coffee'),
       place: '',
       notes: '',
+      companions: [],
+      split: null,
       ...changes,
     };
   }
@@ -72,6 +74,14 @@ export class SignedInUser extends TestClient {
       toAccountId: this.idOf('Cash'),
       ...changes,
     };
+  }
+
+  /** Adds a person and returns their id. */
+  async addPerson(name: string): Promise<string> {
+    const id = randomUUID();
+    const response = await this.request('PUT', '/api/people', { id, name });
+    if (!response.ok) throw new Error(`Could not add: ${await response.text()}`);
+    return id;
   }
 
   async save<SavedEntry extends Entry>(entry: SavedEntry): Promise<SavedEntry> {
