@@ -16,14 +16,15 @@ beforeAll(async () => {
 const shownTitles = () =>
   [...document.querySelectorAll('.entry-title')].map((title) => title.textContent);
 
-it('groups a month by day, newest first', async () => {
+it('lists a month by day, with money out and in in separate columns', async () => {
   renderApp(signedInUser(), '/history?month=2026-01');
-  const days = await screen.findAllByRole('heading', { level: 2, name: /day, / });
-  expect(days.map((day) => day.textContent)).toEqual([
-    'Saturday, 31 January 2026',
-    'Thursday, 1 January 2026',
+  await screen.findByRole('table');
+  const rows = screen.getAllByRole('row').slice(1);
+  const cells = rows.map((row) => [...row.children].map((cell) => cell.textContent));
+  expect(cells).toEqual([
+    ['31SatJan', 'January coffeeCoffee · SBI', '30', ''],
+    ['1ThuJan', 'January payMoney In · SBI', '', '50,000'],
   ]);
-  expect(shownTitles()).toEqual(['January coffee', 'January pay']);
 });
 
 it('filters by type and searches every month', async () => {

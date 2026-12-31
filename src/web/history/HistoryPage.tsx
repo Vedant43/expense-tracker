@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { ChoiceChips } from '../components/ChoiceChips.tsx';
+import { Icon } from '../components/Icon.tsx';
 import { MonthSwitcher } from '../components/MonthSwitcher.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { QueryStatus } from '../components/QueryStatus.tsx';
 import { useMonthInAddress } from '../components/useMonthInAddress.ts';
 import { useLists } from '../lists/useLists.ts';
-import { EntriesByDay } from './EntriesByDay.tsx';
+import { AccountBook } from './AccountBook.tsx';
 import { useHistory } from './useHistory.ts';
 
 const TYPE_CHOICES = [
@@ -31,11 +32,13 @@ export function HistoryPage() {
   return (
     <>
       <PageHeader title="History" />
-      <div className="form">
-        <label className="field">
-          Search
+      <div className="history">
+        <label className="search">
+          <Icon name="search" />
           <input
             type="search"
+            aria-label="Search"
+            placeholder="Search every month"
             value={text}
             onChange={(event) => setText(event.target.value)}
             maxLength={100}
@@ -48,7 +51,7 @@ export function HistoryPage() {
           <MonthSwitcher month={month} onChange={setMonth} />
         )}
         {history.data && lists.data ? (
-          <EntriesByDay list={history.data} lists={lists.data} />
+          <AccountBook list={history.data} lists={lists.data} />
         ) : (
           <QueryStatus error={history.error ?? lists.error} onRetry={retry} />
         )}

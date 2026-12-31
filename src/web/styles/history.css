@@ -1,0 +1,106 @@
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.search:focus-within {
+  border-color: var(--accent);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 3rem;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 1.1rem;
+}
+
+.search input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.history .chips {
+  margin-block: 0.25rem;
+}
+
+/* The choices explain themselves, so this is only for screen readers. */
+.history .chips legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.history .month-switcher {
+  margin-left: -0.5rem;
+}
+
+/* Runs to the edges of a phone. */
+.book {
+  width: calc(100% + 2rem);
+  margin-inline: -1rem;
+  border-collapse: collapse;
+}
+
+.book thead th {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.book thead th:nth-child(n + 3) {
+  text-align: right;
+}
+
+.book tbody {
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.book td {
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.ledger-date {
+  width: 3.4rem;
+  padding-block: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.15;
+  vertical-align: top;
+}
+
+.ledger-date strong {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.ledger-date span {
+  display: block;
+}
+
+.ledger-date[data-sunday='true'] {
+  color: var(--red);
+}
+
+.ledger-link {
+  display: grid;
+  align-content: center;
+  min-height: 3.25rem;
+  padding: 0.35rem 0.6rem;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.ledger-amount {
+  width: 4.5rem;
+  padding-inline: 0.6rem;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}

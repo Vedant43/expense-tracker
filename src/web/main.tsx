@@ -11,6 +11,7 @@ import './styles/forms.css';
 import './styles/entryForm.css';
 import './styles/layout.css';
 import './styles/overview.css';
+import './styles/history.css';
 
 /** Trying again helps with a lost connection, not with a request that was refused. */
 function shouldRetry(failures: number, error: Error): boolean {

@@ -264,12 +264,3 @@
 .trend-month[aria-current='true'] .trend-bar {
   background: var(--accent);
 }
-
-/* Used by History until it gets its own columns. */
-.card {
-  min-width: 0;
-}
-
-.card h2 {
-  font-size: 1rem;
-}
