@@ -53,6 +53,16 @@ export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps)
   const others = getOthers(draft);
   const iPay = draft.split?.find(({ person }) => person === ME)?.paid !== 0;
 
+  const offersLoans = draft.loanId !== null || isInstallment(lists, draft.subcategoryId);
+  const loanPicker = (
+    <LoanPicker
+      loans={lists.loans}
+      selectedId={draft.loanId}
+      onSelect={(loanId) => change({ loanId })}
+      invalid={isInvalid('loanId')}
+    />
+  );
+
   function changeAmount(amount: string) {
     const split = draft.split && resizeSplit(draft.split, payMode, draft.amount, amount);
     change({ amount, split });
@@ -102,14 +112,7 @@ export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps)
           onSelect={(subcategoryId) => change({ subcategoryId })}
           invalid={isInvalid('subcategoryId')}
         />
-        {(draft.loanId !== null || isInstallment(lists, draft.subcategoryId)) && (
-          <LoanPicker
-            loans={lists.loans}
-            selectedId={draft.loanId}
-            onSelect={(loanId) => change({ loanId })}
-            invalid={isInvalid('loanId')}
-          />
-        )}
+        {offersLoans && loanPicker}
         <p className="sentence">
           {iPay && (
             <>
@@ -178,6 +181,8 @@ export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps)
               invalid={isInvalid('split')}
             />
           )}
+          {/* Still in reach after EMI was renamed in Settings. */}
+          {!offersLoans && lists.loans.length > 0 && loanPicker}
           <ExpenseDetails
             lists={lists}
             draft={draft}
