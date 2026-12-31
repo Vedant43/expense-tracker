@@ -1,4 +1,4 @@
-import type { ExpenseEntry, Lists } from '../../shared/api.ts';
+import type { ExpenseEntry, Lists, MoneyInEntry } from '../../shared/api.ts';
 import { localNow } from '../localTime.ts';
 import type { Draft } from './draft.ts';
 
@@ -15,4 +15,19 @@ function newDraftBase(lists: Lists) {
 
 export function newExpenseDraft(lists: Lists): Draft<ExpenseEntry> {
   return { ...newDraftBase(lists), type: 'expense', subcategoryId: '', place: '', notes: '' };
+}
+
+/** Starts at the first choice in the lists, which is Employment → Salary. */
+export function newMoneyInDraft(lists: Lists): Draft<MoneyInEntry> {
+  const firstCategory = lists.categories.find(
+    ({ kind, archived }) => kind === 'money_in' && !archived,
+  );
+  const firstSubcategory = firstCategory?.subcategories.find(({ archived }) => !archived);
+  return {
+    ...newDraftBase(lists),
+    type: 'money_in',
+    subcategoryId: firstSubcategory?.id ?? '',
+    receivedFrom: '',
+    notes: '',
+  };
 }
