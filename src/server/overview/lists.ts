@@ -50,9 +50,10 @@ function getAccounts(tx: Transaction): Promise<Account[]> {
 /** "Other" always comes last. */
 function getCategories(tx: Transaction): Promise<Category[]> {
   return tx.query<Category>(
-    `SELECT c.id, c.kind, c.name, c.archived,
+    `SELECT c.id, c.kind, c.name, c.icon, c.archived,
             json_agg(
-              json_build_object('id', s.id, 'name', s.name, 'archived', s.archived)
+              json_build_object('id', s.id, 'name', s.name, 'icon', s.icon,
+                                'isOther', s.is_other, 'archived', s.archived)
               ORDER BY s.is_other, s.position
             ) AS subcategories
        FROM categories c

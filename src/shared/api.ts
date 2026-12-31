@@ -183,6 +183,10 @@ export interface Account {
 export interface Subcategory {
   id: string;
   name: string;
+  /** The name of a drawing, when one was chosen. */
+  icon: string | null;
+  /** The fallback that every category keeps. */
+  isOther: boolean;
   archived: boolean;
 }
 
@@ -192,6 +196,7 @@ export interface Category {
   id: string;
   kind: CategoryKind;
   name: string;
+  icon: string | null;
   archived: boolean;
   subcategories: Subcategory[];
 }
