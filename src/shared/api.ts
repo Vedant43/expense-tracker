@@ -114,6 +114,4 @@ export interface HomeSummary {
   days: DaySpending[];
   /** Every entry of the month, newest first. */
   entries: Entry[];
-  /** The latest entries, whichever month is shown. */
-  recentEntries: Entry[];
 }

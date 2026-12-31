@@ -1,32 +1,38 @@
 import type { HomeSummary } from '../../shared/api.ts';
 import { formatRupees } from '../format.ts';
+import { localNow } from '../localTime.ts';
 
 export function MonthTotals({ summary }: { summary: HomeSummary }) {
+  const today = localNow();
+  const isCurrentMonth = today.startsWith(summary.month);
+  const hasDebts = summary.owedToMe > 0 || summary.iOwe > 0;
+
   return (
-    <section className="card" aria-label="Totals">
+    <section aria-label="Totals">
+      <p className="month-spending">
+        <strong className="closed-total">{formatRupees(summary.spending)}</strong>
+        <span className="muted">
+          {isCurrentMonth ? `spent in ${Number(today.slice(8, 10))} days` : 'spent'}
+        </span>
+      </p>
       <dl className="totals">
-        <Total label="My spending" amount={summary.spending} size="large" />
-        <Total label="Money In" amount={summary.moneyIn} size="medium" />
-        <Total label="Savings & Investments" amount={summary.netContributions} size="medium" />
-      </dl>
-      <dl className="totals totals-secondary">
+        <Total label="Money In" amount={summary.moneyIn} />
+        <Total label="Savings" amount={summary.netContributions} />
         <Total label="Net cash flow" amount={summary.netCashFlow} />
-        <Total label="Owed to me" amount={summary.owedToMe} />
-        <Total label="I owe" amount={summary.iOwe} />
       </dl>
+      {hasDebts && (
+        <dl className="totals">
+          <Total label="Owed to me" amount={summary.owedToMe} />
+          <Total label="I owe" amount={summary.iOwe} />
+        </dl>
+      )}
     </section>
   );
 }
 
-interface TotalProps {
-  label: string;
-  amount: number;
-  size?: 'small' | 'medium' | 'large';
-}
-
-function Total({ label, amount, size = 'small' }: TotalProps) {
+function Total({ label, amount }: { label: string; amount: number }) {
   return (
-    <div className={`total total-${size}`}>
+    <div>
       <dt>{label}</dt>
       <dd>{formatRupees(amount)}</dd>
     </div>

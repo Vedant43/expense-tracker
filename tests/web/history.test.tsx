@@ -41,7 +41,7 @@ it('filters by type and searches every month', async () => {
 
 it('returns to the same month after looking at an entry', async () => {
   const user = renderApp(signedInUser(), '/history?month=2025-11');
-  await user.click(await screen.findByRole('link', { name: /Old coffee/ }));
+  await user.click(await screen.findByRole('link', { name: /^Old coffee/ }));
   await user.click(await screen.findByRole('button', { name: 'Cancel' }));
   expect(await screen.findByRole('heading', { name: 'November 2025' })).toBeTruthy();
 });

@@ -38,7 +38,6 @@ describe('home', () => {
       owedToMe: 0,
       iOwe: 0,
     });
-    expect(home.recentEntries).toHaveLength(4);
     expect(home.entries).toHaveLength(3);
     expect(home.days).toEqual([{ date: '2024-05-15', spending: 250 }]);
     expect((await homeFor('2024-05', stranger)).spending).toBe(0);

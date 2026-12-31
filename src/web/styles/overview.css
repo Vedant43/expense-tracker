@@ -1,119 +1,166 @@
-.home {
-  display: grid;
-  gap: 1rem;
+.month-switcher {
+  display: flex;
+  align-items: center;
+}
+
+.month-switcher h2 {
+  min-width: 9.5rem;
+  margin: 0;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.home h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  margin: -0.5rem -0.5rem 0;
 }
 
 .home[aria-busy='true'] {
   opacity: 0.6;
 }
 
-.card {
-  min-width: 0;
-  padding: 1rem;
-  border-radius: 4px;
-  background: var(--background);
+/* A double line closes a total, as in an account book. */
+.closed-total {
+  padding-bottom: 0.1rem;
+  border-bottom: 5px double var(--red);
 }
 
-.card h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1rem;
-}
-
-.month-switcher {
+.month-spending {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 0.5rem;
+  gap: 0.5rem;
+  margin: 0.25rem 0 1rem;
 }
 
-.month-switcher h2 {
-  margin: 0;
-  font-size: 1.1rem;
+.month-spending strong {
+  font-size: 3.25rem;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+/* These run to the edges of a phone. */
+.totals,
+.calendar {
+  margin: 0 -1rem;
 }
 
 .totals {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin: 0;
-}
-
-.totals-secondary {
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: 1rem;
-  padding-top: 0.75rem;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   border-top: 1px solid var(--line);
 }
 
-.total dt {
+.totals div {
+  min-width: 0;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+}
+
+.totals div + div {
+  border-left: 1px solid var(--line);
+}
+
+.totals dt {
   color: var(--text-muted);
   font-size: 0.85rem;
 }
 
-.total dd {
+.totals dd {
   margin: 0;
+  font-size: 1.1rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.total-medium dd {
-  font-size: 1.25rem;
-}
-
-.total-large {
-  grid-column: 1 / -1;
-}
-
-.total-large dd {
-  font-size: 2.25rem;
-  line-height: 1.2;
-}
-
-.trend {
+.calendar {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-block: 1px solid var(--line-strong);
 }
 
-.trend-month {
-  display: grid;
-  gap: 0.25rem;
-  justify-items: center;
-  width: 100%;
-  padding: 0;
+.calendar-weekday {
+  padding-block: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.calendar-weekday:first-child,
+[data-sunday='true'] .calendar-date {
+  color: var(--red);
+}
+
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 3.6rem;
+  padding: 0.3rem 0.35rem;
   border: 0;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
   background: none;
-  color: var(--text-muted);
-  font-size: 0.75rem;
   cursor: pointer;
 }
 
-.trend-track {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: 100%;
-  height: 6rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.trend-bar {
-  width: 1.5rem;
-  border-radius: 4px 4px 0 0;
-  background: var(--accent);
+.calendar-day:disabled {
   opacity: 0.45;
+  cursor: default;
 }
 
-.trend-month[aria-current='true'] {
-  color: var(--text);
+.calendar-day[aria-pressed='true'] {
+  background: var(--selected);
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+
+.calendar-date {
+  align-self: flex-start;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.1;
+}
+
+/* The more a day cost, the brighter and bolder its amount. */
+.calendar-amount {
+  align-self: flex-end;
+  line-height: 1.2;
+}
+
+.calendar-amount[data-level='low'] {
+  color: var(--text-muted);
+}
+
+.calendar-amount[data-level='medium'] {
+  font-weight: 500;
+}
+
+.calendar-amount[data-level='high'] {
+  color: var(--accent);
   font-weight: 700;
 }
 
-.trend-month[aria-current='true'] .trend-bar,
-.trend-month:hover .trend-bar {
-  opacity: 1;
+.day-page {
+  padding-block: 1rem;
+}
+
+.day-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin: 0.5rem 0 0;
+}
+
+.day-total strong {
+  font-size: 1.5rem;
 }
 
 .entry-list {
@@ -125,11 +172,8 @@
 .entry-row {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-}
-
-.entry-row + .entry-row {
-  border-top: 1px solid var(--line);
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .entry-link {
@@ -138,13 +182,9 @@
   grid-template-columns: 1fr auto;
   column-gap: 0.75rem;
   min-width: 0;
-  padding-block: 0.6rem;
-  color: var(--text);
+  padding-block: 0.5rem;
+  line-height: 1.25;
   text-decoration: none;
-}
-
-.entry-title {
-  font-weight: 600;
 }
 
 .entry-title,
@@ -152,12 +192,79 @@
   overflow-wrap: anywhere;
 }
 
-.entry-detail {
-  grid-column: 1 / -1;
-  color: var(--text-muted);
-  font-size: 0.85rem;
+.entry-title {
+  font-size: 1.05rem;
+  font-weight: 500;
 }
 
-.entry-row .button {
-  padding-inline: 0.5rem;
+.entry-amount {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-self: center;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.entry-detail {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.usuals {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+  padding-bottom: 1rem;
+}
+
+.usuals h2 {
+  flex-basis: 100%;
+}
+
+.usuals a {
+  display: inline-grid;
+  place-items: center;
+  min-height: 2.75rem;
+  font-weight: 500;
+}
+
+.trend-month {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trend-month > :last-child {
+  min-width: 5rem;
+  text-align: right;
+}
+
+.trend-bar {
+  height: 0.9rem;
+  background: var(--icon-fill);
+}
+
+.trend-month[aria-current='true'] {
+  font-weight: 700;
+}
+
+.trend-month[aria-current='true'] .trend-bar {
+  background: var(--accent);
+}
+
+/* Used by History until it gets its own columns. */
+.card {
+  min-width: 0;
+}
+
+.card h2 {
+  font-size: 1rem;
 }

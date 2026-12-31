@@ -9,16 +9,15 @@ export function formatRupees(amount: number): string {
   return rupees.format(amount);
 }
 
-const shortRupees = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
+const plainAmount = new Intl.NumberFormat('en-IN');
+const shortAmount = new Intl.NumberFormat('en-IN', {
   notation: 'compact',
   maximumFractionDigits: 1,
 });
 
-/** For tight spaces. 150000 becomes "₹1.5L". */
-export function formatShortRupees(amount: number): string {
-  return shortRupees.format(amount);
+/** Fits a calendar square: 1499 becomes "1,499" and 12500 becomes "12.5K". */
+export function formatCalendarAmount(amount: number): string {
+  return (Math.abs(amount) < 10_000 ? plainAmount : shortAmount).format(amount);
 }
 
 function formatDate(date: string, options: Intl.DateTimeFormatOptions): string {

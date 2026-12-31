@@ -6,7 +6,6 @@ import { findEntries } from '../entries/queries.ts';
 import { toLedger } from './ledger.ts';
 
 const TREND_MONTHS = 6;
-const RECENT_ENTRIES = 8;
 
 export async function getHomeSummary(
   tx: Transaction,
@@ -36,7 +35,6 @@ export async function getHomeSummary(
       spending,
     })),
     entries: entries.filter((entry) => entry.happenedAt.startsWith(month)),
-    recentEntries: entries.slice(0, RECENT_ENTRIES),
   };
 }
 
