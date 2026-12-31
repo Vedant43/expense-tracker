@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ME } from '../../money/index.ts';
 import type { ExpenseEntry, Lists } from '../../shared/api.ts';
 import { SentenceText } from '../components/SentenceText.tsx';
+import { LoanPicker } from '../loans/LoanPicker.tsx';
 import { OverpaidSheet } from '../people/OverpaidSheet.tsx';
 import { PeoplePicker } from '../people/PeoplePicker.tsx';
 import { AccountPicker } from './AccountPicker.tsx';
@@ -30,6 +31,16 @@ interface ExpenseFormProps {
   initialDraft: Draft<ExpenseEntry>;
   /** Given while the expense can still become a treat. */
   onSwitch?: (draft: AnyDraft) => void;
+}
+
+const INSTALLMENT_SUBCATEGORIES = ['EMI', 'Education Loan'];
+
+/** Loans are offered only where they make sense, to keep the everyday form short. */
+function isInstallment({ categories }: Lists, subcategoryId: string): boolean {
+  const subcategory = categories
+    .flatMap(({ subcategories }) => subcategories)
+    .find(({ id }) => id === subcategoryId);
+  return subcategory !== undefined && INSTALLMENT_SUBCATEGORIES.includes(subcategory.name);
 }
 
 export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps) {
@@ -88,6 +99,14 @@ export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps)
           onSelect={(subcategoryId) => change({ subcategoryId })}
           invalid={isInvalid('subcategoryId')}
         />
+        {(draft.loanId !== null || isInstallment(lists, draft.subcategoryId)) && (
+          <LoanPicker
+            loans={lists.loans}
+            selectedId={draft.loanId}
+            onSelect={(loanId) => change({ loanId })}
+            invalid={isInvalid('loanId')}
+          />
+        )}
         <p className="sentence">
           {iPay && (
             <>

@@ -24,6 +24,7 @@ export function describeEntry(entry: Entry, lists: Lists, cost?: number): EntryD
         detail: joinParts(
           isChanged ? `Was ${formatRupees(share)}` : '',
           entry.description && subcategory,
+          entry.loanId ? findName(lists.loans, entry.loanId) : '',
           entry.place,
           ...describePayment(entry, lists),
         ),
