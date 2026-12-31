@@ -19,17 +19,28 @@ export async function checkChoices(
   if (entry.type === 'expense' && entry.loanId) {
     await checkLoan(tx, entry.loanId, savedEntry);
   }
+  if (entry.type === 'expense') {
+    for (const { subcategoryId } of entry.otherCategories) {
+      await checkSubcategory(tx, 'expense', subcategoryId, 'otherCategories', savedEntry);
+    }
+  }
   if ('toAccountId' in entry && entry.toAccountId) {
     await checkAccount(tx, 'toAccountId', entry.toAccountId, savedEntry);
   }
   if (entry.type !== 'transfer') {
     const kind = entry.type === 'treat' ? 'expense' : entry.type;
-    await checkSubcategory(tx, kind, entry.subcategoryId, savedEntry);
+    await checkSubcategory(tx, kind, entry.subcategoryId, 'subcategoryId', savedEntry);
   }
 }
 
-const alreadyUses = (savedEntry: Entry | undefined, id: string) =>
-  savedEntry !== undefined && Object.values(savedEntry).includes(id);
+function alreadyUses(savedEntry: Entry | undefined, id: string): boolean {
+  if (!savedEntry) return false;
+  if (Object.values(savedEntry).includes(id)) return true;
+  return (
+    savedEntry.type === 'expense' &&
+    savedEntry.otherCategories.some(({ subcategoryId }) => subcategoryId === id)
+  );
+}
 
 /** Everyone on the entry except me. */
 export function getPeopleOn(entry: Entry | undefined): string[] {
@@ -90,6 +101,7 @@ async function checkSubcategory(
   tx: Transaction,
   kind: CategoryKind,
   subcategoryId: string,
+  field: 'subcategoryId' | 'otherCategories',
   savedEntry: Entry | undefined,
 ): Promise<void> {
   const [subcategory] = await tx.query<{ archived: boolean }>(
@@ -101,6 +113,6 @@ async function checkSubcategory(
   );
   if (!subcategory || (subcategory.archived && !alreadyUses(savedEntry, subcategoryId))) {
     const message = 'This subcategory is no longer available.';
-    throw new RequestError(400, 'BAD_SUBCATEGORY', message, 'subcategoryId');
+    throw new RequestError(400, 'BAD_SUBCATEGORY', message, field);
   }
 }

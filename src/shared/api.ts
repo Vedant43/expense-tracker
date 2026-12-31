@@ -64,6 +64,13 @@ export interface ExpenseEntry extends EntryBase {
   split: SplitPart[] | null;
   /** Set when this expense is an installment of a loan. */
   loanId: string | null;
+  /** Parts of the amount that belong elsewhere. The rest belongs to `subcategoryId`. */
+  otherCategories: CategoryPart[];
+}
+
+export interface CategoryPart {
+  subcategoryId: string;
+  amount: number;
 }
 
 /** Somebody treated me. It costs me nothing, but still counts as a visit. */

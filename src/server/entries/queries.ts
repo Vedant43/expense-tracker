@@ -1,10 +1,18 @@
-import type { Entry, EntryList, EntryType, SavingsEntry, SplitPart } from '../../shared/api.ts';
+import type {
+  Entry,
+  EntryList,
+  EntryType,
+  ExpenseEntry,
+  SavingsEntry,
+  SplitPart,
+} from '../../shared/api.ts';
 import type { Transaction } from '../database/connection.ts';
 
 /**
  * Every entry in one shape, whichever table it is stored in.
  *
- * Each expense has one category for now. `split` stays empty when it is only mine.
+ * `split` stays empty when an expense is only mine. `more_details` is for expenses only,
+ * and `more_words` holds what they can also be found by.
  */
 const ALL_ENTRIES_SQL = `
   SELECT 'expense' AS type, b.id, b.version, b.happened_at, b.total AS amount,
@@ -21,36 +29,49 @@ const ALL_ENTRIES_SQL = `
                                         AND paid.person_id IS NOT DISTINCT FROM s.person_id
            WHERE s.bill_id = b.id
           HAVING count(*) > 1) AS split,
-         NULL::uuid AS giver_id, NULL AS direction, NULL AS how, b.loan_id
+         NULL::uuid AS giver_id, NULL AS direction, NULL AS how, b.loan_id,
+         json_build_object(
+           'otherCategories',
+           coalesce((SELECT json_agg(json_build_object('subcategoryId', subcategory_id,
+                                                       'amount', amount) ORDER BY position)
+                       FROM bill_lines WHERE bill_id = b.id AND position > 1), '[]')
+         ) AS more_details,
+         concat_ws(' ',
+           (SELECT string_agg(c.name || ' ' || s.name, ' ')
+              FROM bill_lines other
+              JOIN subcategories s ON s.id = other.subcategory_id
+              JOIN categories c    ON c.id = s.category_id
+             WHERE other.bill_id = b.id AND other.position > 1)
+         ) AS more_words
     FROM bills b
     JOIN bill_lines l    ON l.bill_id = b.id AND l.position = 1
     LEFT JOIN bill_payments p ON p.bill_id = b.id AND p.person_id IS NULL
   UNION ALL
   SELECT 'treat', id, version, happened_at, value,
          NULL, NULL, subcategory_id,
-         description, place, notes, '', NULL, NULL, giver_id, NULL, NULL, NULL
+         description, place, notes, '', NULL, NULL, giver_id, NULL, NULL, NULL, NULL, ''
     FROM treats_received
   UNION ALL
   SELECT 'money_in', id, version, happened_at, amount,
          account_id, NULL, subcategory_id,
-         description, '', notes, received_from, NULL, NULL, NULL, NULL, NULL, NULL
+         description, '', notes, received_from, NULL, NULL, NULL, NULL, NULL, NULL, NULL, ''
     FROM money_in
   UNION ALL
   SELECT 'savings', id, version, happened_at, amount,
          account_id, to_account_id, subcategory_id,
-         description, '', '', '', NULL, NULL, NULL, direction, how, NULL
+         description, '', '', '', NULL, NULL, NULL, direction, how, NULL, NULL, ''
     FROM savings_moves
   UNION ALL
   SELECT 'transfer', id, version, happened_at, amount,
          from_account_id, to_account_id, NULL,
-         description, '', '', '', NULL, NULL, NULL, NULL, NULL, NULL
+         description, '', '', '', NULL, NULL, NULL, NULL, NULL, NULL, NULL, ''
     FROM transfers`;
 
 // A filter left as NULL matches everything.
 const FIND_ENTRIES_SQL = `
   SELECT e.type, e.id, e.version, e.amount, e.account_id, e.to_account_id, e.subcategory_id,
          e.description, e.place, e.notes, e.received_from,
-         e.companions, e.split, e.giver_id, e.direction, e.how, e.loan_id,
+         e.companions, e.split, e.giver_id, e.direction, e.how, e.loan_id, e.more_details,
          to_char(e.happened_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS happened_at
     FROM (${ALL_ENTRIES_SQL}) e
     LEFT JOIN subcategories s ON s.id = e.subcategory_id
@@ -60,7 +81,8 @@ const FIND_ENTRIES_SQL = `
      AND ($3::date IS NULL OR (e.happened_at >= $3::date
                            AND e.happened_at < $3::date + interval '1 month'))
      AND ($4::text IS NULL OR position(lower($4) IN lower(
-           concat_ws(' ', e.description, e.place, e.notes, e.received_from, c.name, s.name))) > 0)
+           concat_ws(' ', e.description, e.place, e.notes, e.received_from, c.name, s.name,
+                          e.more_words))) > 0)
    ORDER BY e.happened_at DESC, e.id
    LIMIT $5`;
 
@@ -83,6 +105,7 @@ interface EntryRow {
   direction: SavingsEntry['direction'] | null;
   how: SavingsEntry['how'] | null;
   loan_id: string | null;
+  more_details: Pick<ExpenseEntry, 'otherCategories'> | null;
 }
 
 export interface EntryFilter {
@@ -140,6 +163,7 @@ function toEntry(row: EntryRow): Entry {
         companions: row.companions ?? [],
         split: row.split,
         loanId: row.loan_id,
+        ...row.more_details!,
       };
     case 'treat':
       return {

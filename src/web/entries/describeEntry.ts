@@ -16,14 +16,16 @@ export interface EntryDescription {
 export function describeEntry(entry: Entry, lists: Lists, cost?: number): EntryDescription {
   switch (entry.type) {
     case 'expense': {
-      const subcategory = findSubcategoryName(lists, entry.subcategoryId);
+      const subcategories = [entry, ...entry.otherCategories]
+        .map(({ subcategoryId }) => findSubcategoryName(lists, subcategoryId))
+        .join(', ');
       const share = getMyShare(entry);
       const isChanged = cost !== undefined && cost !== share;
       return {
-        title: entry.description || subcategory,
+        title: entry.description || subcategories,
         detail: joinParts(
           isChanged ? `Was ${formatRupees(share)}` : '',
-          entry.description && subcategory,
+          entry.description && subcategories,
           entry.loanId ? findName(lists.loans, entry.loanId) : '',
           entry.place,
           ...describePayment(entry, lists),
@@ -102,7 +104,7 @@ function findName(items: { id: string; name: string }[], id: string): string {
 }
 
 /** Many categories have an "Other", so its category is named too. */
-function findSubcategoryName({ categories }: Lists, id: string): string {
+export function findSubcategoryName({ categories }: Lists, id: string): string {
   for (const category of categories) {
     const subcategory = category.subcategories.find((choice) => choice.id === id);
     if (subcategory?.name === 'Other') return `${category.name}: Other`;

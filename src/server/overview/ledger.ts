@@ -18,6 +18,7 @@ import type {
   SavingsEntry,
   Settlement,
 } from '../../shared/api.ts';
+import { getMainAmount } from '../../shared/categories.ts';
 import type { Transaction } from '../database/connection.ts';
 import { findEntries } from '../entries/queries.ts';
 import { findLoans } from '../loans/queries.ts';
@@ -104,7 +105,9 @@ function toBill(entry: ExpenseEntry, date: string): Bill {
     id,
     date,
     total: amount,
-    lines: [{ id: `${id}-line`, subcategoryId, amount }],
+    lines: [{ subcategoryId, amount: getMainAmount(entry) }, ...entry.otherCategories].map(
+      (line) => ({ id: `${id}-${line.subcategoryId}`, ...line }),
+    ),
     shares: parts.map(({ person, share }) => ({ person, amount: share })),
     payments: parts
       .filter(({ paid }) => paid > 0)

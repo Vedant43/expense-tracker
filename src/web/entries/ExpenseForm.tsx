@@ -11,6 +11,7 @@ import { DateTimeField } from './DateTimeField.tsx';
 import type { AnyDraft, Draft } from './draft.ts';
 import { EntryFormLayout } from './EntryFormLayout.tsx';
 import { NotesField } from './NotesField.tsx';
+import { OtherCategories } from './OtherCategories.tsx';
 import { PayModeChips, type PayChoice } from './PayModeChips.tsx';
 import {
   getOthers,
@@ -167,6 +168,14 @@ export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps)
             invalid={isInvalid('split')}
           />
         )}
+        <OtherCategories
+          lists={lists}
+          amount={toTotal(draft.amount)}
+          mainSubcategoryId={draft.subcategoryId}
+          parts={draft.otherCategories}
+          onChange={(otherCategories) => change({ otherCategories })}
+          invalid={isInvalid('otherCategories')}
+        />
         <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
       </EntryFormLayout>
       {form.overpayments && (

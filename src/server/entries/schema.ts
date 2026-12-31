@@ -9,9 +9,11 @@ import {
   readBody,
   refuseFuture,
 } from '../requestValues.ts';
+import { checkCategories } from './checkCategories.ts';
 import { checkSplit } from './checkSplit.ts';
 
 const MAX_PEOPLE = 50;
+const MAX_CATEGORIES = 20;
 
 const text = (maxLength: number) =>
   z.string().trim().max(maxLength, `Keep this to ${maxLength} characters or fewer.`);
@@ -48,6 +50,14 @@ const expenseSchema = z.strictObject({
     .transform((ids) => [...new Set(ids)].sort()),
   split: z.array(splitPartSchema).min(2, 'Choose who was there.').max(MAX_PEOPLE).nullable(),
   loanId: choice('Choose a loan.').nullable(),
+  otherCategories: z
+    .array(
+      z.strictObject({
+        subcategoryId: choice('Choose a subcategory for each part.'),
+        amount: amountSchema,
+      }),
+    )
+    .max(MAX_CATEGORIES),
 });
 
 const treatSchema = z.strictObject({
@@ -121,6 +131,9 @@ export function parseEntry(input: unknown, localNow: string): Entry {
     const message = 'Choose two different accounts.';
     throw new RequestError(400, 'SAME_ACCOUNT', message, 'toAccountId');
   }
-  if (entry.type === 'expense') checkSplit(entry);
+  if (entry.type === 'expense') {
+    checkCategories(entry);
+    checkSplit(entry);
+  }
   return entry;
 }
