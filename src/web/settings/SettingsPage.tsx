@@ -2,11 +2,21 @@ import { Link } from 'react-router';
 import { useSignOut } from '../auth/useSession.ts';
 import { ChoiceChips } from '../components/ChoiceChips.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
+import { CATEGORY_KINDS } from './categoryKinds.ts';
 import { useTheme, type Theme } from '../theme/useTheme.ts';
 
 const THEMES: { id: Theme; name: string }[] = [
   { id: 'dark', name: 'Dark' },
   { id: 'light', name: 'Light' },
+];
+
+const LINKS = [
+  { path: '/settings/accounts', name: 'Accounts' },
+  ...CATEGORY_KINDS.map(({ kind, title }) => ({
+    path: `/settings/categories/${kind}`,
+    name: title,
+  })),
+  { path: '/loans', name: 'Loans and EMIs' },
 ];
 
 export function SettingsPage({ username }: { username: string }) {
@@ -17,9 +27,15 @@ export function SettingsPage({ username }: { username: string }) {
     <>
       <PageHeader title="Settings" />
       <ChoiceChips label="Appearance" choices={THEMES} selectedId={theme} onSelect={setTheme} />
-      <p>
-        <Link to="/loans">Loans and EMIs</Link>
-      </p>
+      <ul className="settings-list">
+        {LINKS.map(({ path, name }) => (
+          <li key={path}>
+            <Link className="settings-name" to={path}>
+              {name}
+            </Link>
+          </li>
+        ))}
+      </ul>
       <p>Signed in as {username}</p>
       {signOut.isError && (
         <p className="problem" role="alert">

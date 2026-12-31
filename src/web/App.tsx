@@ -14,6 +14,9 @@ import { PaymentPage } from './people/PaymentPage.tsx';
 import { PeoplePage } from './people/PeoplePage.tsx';
 import { PersonPage } from './people/PersonPage.tsx';
 import { RefundPage } from './refunds/RefundPage.tsx';
+import { AccountsPage } from './settings/AccountsPage.tsx';
+import { CategoriesPage } from './settings/CategoriesPage.tsx';
+import { CategoryPage } from './settings/CategoryPage.tsx';
 import { SettingsPage } from './settings/SettingsPage.tsx';
 
 export function App() {
@@ -48,6 +51,9 @@ export function App() {
           <Route path="insights" element={<InsightsPage />} />
           <Route path="insights/entries" element={<InsightEntriesPage />} />
           <Route path="loans" element={<LoansPage />} />
+          <Route path="settings/accounts" element={<AccountsPage />} />
+          <Route path="settings/categories/:kind" element={<CategoriesPage />} />
+          <Route path="settings/category/:id" element={<CategoryPage />} />
           <Route path="settings" element={<SettingsPage username={session.data.username} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

@@ -15,6 +15,7 @@ import './styles/layout.css';
 import './styles/overview.css';
 import './styles/history.css';
 import './styles/insights.css';
+import './styles/settings.css';
 
 /** Trying again helps with a lost connection, not with a request that was refused. */
 function shouldRetry(failures: number, error: Error): boolean {
