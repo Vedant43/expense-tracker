@@ -5,6 +5,7 @@ import { ComingSoonPage } from './components/ComingSoonPage.tsx';
 import { EditEntryPage } from './entries/EditEntryPage.tsx';
 import { NewEntryPage } from './entries/NewEntryPage.tsx';
 import { RepeatEntryPage } from './entries/RepeatEntryPage.tsx';
+import { HistoryPage } from './history/HistoryPage.tsx';
 import { HomePage } from './home/HomePage.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
 import { SettingsPage } from './settings/SettingsPage.tsx';
@@ -33,7 +34,7 @@ export function App() {
         <Route path="entries/:type/:id/repeat" element={<RepeatEntryPage />} />
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
-          <Route path="history" element={<ComingSoonPage title="History" />} />
+          <Route path="history" element={<HistoryPage />} />
           <Route path="people" element={<ComingSoonPage title="People" />} />
           <Route path="insights" element={<ComingSoonPage title="Insights" />} />
           <Route path="settings" element={<SettingsPage username={session.data.username} />} />
