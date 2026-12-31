@@ -74,10 +74,18 @@ export interface Category {
   subcategories: Subcategory[];
 }
 
+/** Somebody I share expenses with. They need no account of their own. */
+export interface Person {
+  id: string;
+  name: string;
+  archived: boolean;
+}
+
 /** Everything the forms offer. */
 export interface Lists {
   accounts: Account[];
   categories: Category[];
+  people: Person[];
   /** The expenses entered most often, ready to repeat. */
   usuals: ExpenseEntry[];
   /** Texts used before, most recent first. */

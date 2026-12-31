@@ -1,6 +1,7 @@
 import type { Account, Category, Lists } from '../../shared/api.ts';
 import type { Transaction } from '../database/connection.ts';
 import { findEntries } from '../entries/queries.ts';
+import { getPeople } from '../people/service.ts';
 import { findUsuals } from './usuals.ts';
 
 const MAX_SUGGESTIONS = 50;
@@ -12,6 +13,7 @@ export async function getLists(tx: Transaction): Promise<Lists> {
   return {
     accounts: await getAccounts(tx),
     categories: await getCategories(tx),
+    people: await getPeople(tx),
     usuals: findUsuals(recentExpenses.entries),
     suggestions: {
       descriptions: await getSuggestions(
