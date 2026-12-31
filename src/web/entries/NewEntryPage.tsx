@@ -5,7 +5,7 @@ import { QueryStatus } from '../components/QueryStatus.tsx';
 import { useLists } from '../lists/useLists.ts';
 import type { AnyDraft } from './draft.ts';
 import { EntryForm } from './EntryForm.tsx';
-import { newExpenseDraft, newMoneyInDraft } from './newDrafts.ts';
+import { newExpenseDraft, newMoneyInDraft, newTransferDraft } from './newDrafts.ts';
 
 interface NewEntryKind {
   title: string;
@@ -15,6 +15,7 @@ interface NewEntryKind {
 const KINDS: Record<string, NewEntryKind> = {
   expense: { title: 'Expense', createDraft: newExpenseDraft },
   money_in: { title: 'Money In', createDraft: newMoneyInDraft },
+  transfer: { title: 'Transfer', createDraft: newTransferDraft },
 };
 
 export function NewEntryPage() {

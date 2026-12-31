@@ -1,4 +1,4 @@
-import type { ExpenseEntry, Lists, MoneyInEntry } from '../../shared/api.ts';
+import type { ExpenseEntry, Lists, MoneyInEntry, TransferEntry } from '../../shared/api.ts';
 import { localNow } from '../localTime.ts';
 import type { Draft } from './draft.ts';
 
@@ -30,4 +30,8 @@ export function newMoneyInDraft(lists: Lists): Draft<MoneyInEntry> {
     receivedFrom: '',
     notes: '',
   };
+}
+
+export function newTransferDraft(lists: Lists): Draft<TransferEntry> {
+  return { ...newDraftBase(lists), type: 'transfer', toAccountId: '' };
 }
