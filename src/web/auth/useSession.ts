@@ -39,9 +39,9 @@ export function useSignOut() {
   return useMutation({
     mutationFn: () => callApi('POST', '/sign-out'),
     onSuccess: () => {
-      // Forget everything that was loaded, so the next user never sees it.
-      queryClient.clear();
       queryClient.setQueryData(SESSION_KEY, null);
+      // Forget everything else that was loaded, so the next user never sees it.
+      queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== SESSION_KEY[0] });
     },
   });
 }
