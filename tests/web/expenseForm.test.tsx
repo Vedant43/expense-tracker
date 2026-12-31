@@ -17,7 +17,9 @@ it('saves an expense and returns to Home', async () => {
   await user.click(screen.getByLabelText('Food & Drinks'));
   await user.click(screen.getByLabelText('Dinner'));
   await user.type(screen.getByLabelText('Description'), 'Birthday dinner');
-  await user.type(screen.getByLabelText('Place'), 'Barbeque Nation');
+  await user.click(screen.getByRole('button', { name: 'New place' }));
+  await user.type(screen.getByLabelText('Name'), 'Barbeque Nation{Enter}');
+  await screen.findByLabelText('Barbeque Nation');
   await user.click(screen.getByRole('button', { name: /^Save/ }));
 
   await waitFor(() => expect(window.location.pathname).toBe('/'));

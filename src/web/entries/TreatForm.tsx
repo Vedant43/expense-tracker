@@ -7,6 +7,7 @@ import { DateTimeField } from './DateTimeField.tsx';
 import type { AnyDraft, Draft } from './draft.ts';
 import { EntryFormLayout } from './EntryFormLayout.tsx';
 import { NotesField } from './NotesField.tsx';
+import { PlacePicker } from './PlacePicker.tsx';
 import { PayModeChips, type PayChoice } from './PayModeChips.tsx';
 import { SubcategoryPicker } from './SubcategoryPicker.tsx';
 import { toExpenseDraft } from './switchDraft.ts';
@@ -52,15 +53,6 @@ export function TreatForm({ lists, initialDraft, onSwitch }: TreatFormProps) {
           onSelect={(giverId) => change({ giverId })}
           invalid={isInvalid('giverId')}
         />{' '}
-        at{' '}
-        <SentenceText
-          label="Place"
-          value={draft.place}
-          onChange={(place) => change({ place })}
-          maxLength={200}
-          suggestions={lists.suggestions.places}
-        />
-        <br />
         on{' '}
         <DateTimeField
           value={draft.happenedAt}
@@ -77,6 +69,12 @@ export function TreatForm({ lists, initialDraft, onSwitch }: TreatFormProps) {
           suggestions={lists.suggestions.descriptions}
         />
       </p>
+      <PlacePicker
+        recentPlaces={lists.suggestions.places}
+        place={draft.place}
+        onChange={(place) => change({ place })}
+      />
+
       {onSwitch && <PayModeChips selected="theirs" onSelect={choosePayMode} offerTheirTreat />}
       <MoreDetails summary="Notes" startsOpen={initialDraft.notes !== ''}>
         <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />

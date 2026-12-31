@@ -86,3 +86,23 @@ it('can take the amount from the items', async () => {
   await user.click(screen.getByRole('button', { name: 'Change the amount to ₹300' }));
   expect(screen.getByRole('button', { name: 'Save ₹300' })).toBeTruthy();
 });
+
+it('offers earlier places to tap, one at a time', async () => {
+  const me = signedInUser();
+  await me.save(me.coffee({ place: 'Third Wave' }));
+  await me.save(me.coffee({ place: 'Copper Chimney' }));
+  const user = await startExpense('Lunch');
+  await user.click(screen.getByLabelText('Third Wave'));
+  await user.click(screen.getByLabelText('Copper Chimney'));
+  expect(screen.getByLabelText<HTMLInputElement>('Third Wave').checked).toBe(false);
+
+  // Typing it differently still means the same place.
+  await user.click(screen.getByRole('button', { name: 'New place' }));
+  await user.type(screen.getByLabelText('Name'), 'third wave{Enter}');
+  await waitFor(() =>
+    expect(screen.getByLabelText<HTMLInputElement>('Third Wave').checked).toBe(true),
+  );
+  await user.click(save());
+  await waitFor(() => expect(window.location.pathname).toBe('/'));
+  expect(await findSavedEntries(me, 'Lunch')).toMatchObject([{ place: 'Third Wave' }]);
+});

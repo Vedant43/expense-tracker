@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ME } from '../../money/index.ts';
 import type { ExpenseEntry, Lists } from '../../shared/api.ts';
 import { MoreDetails } from '../components/MoreDetails.tsx';
+import { NameChips } from '../components/NameChips.tsx';
 import { SentenceText } from '../components/SentenceText.tsx';
 import { LoanPicker } from '../loans/LoanPicker.tsx';
 import { OverpaidSheet } from '../people/OverpaidSheet.tsx';
@@ -12,6 +13,7 @@ import { DateTimeField } from './DateTimeField.tsx';
 import type { AnyDraft, Draft } from './draft.ts';
 import { EntryFormLayout } from './EntryFormLayout.tsx';
 import { ExpenseDetails, hasDetails } from './ExpenseDetails.tsx';
+import { PlacePicker } from './PlacePicker.tsx';
 import { PayModeChips, type PayChoice } from './PayModeChips.tsx';
 import {
   getOthers,
@@ -24,7 +26,6 @@ import {
 import { SplitSummary } from './SplitSummary.tsx';
 import { SplitTable } from './SplitTable.tsx';
 import { SubcategoryPicker } from './SubcategoryPicker.tsx';
-import { TagPicker } from './TagPicker.tsx';
 import { toTreatDraft } from './switchDraft.ts';
 import { useEntryForm } from './useEntryForm.ts';
 
@@ -122,15 +123,6 @@ export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps)
               />{' '}
             </>
           )}
-          at{' '}
-          <SentenceText
-            label="Place"
-            value={draft.place}
-            onChange={(place) => change({ place })}
-            maxLength={200}
-            suggestions={lists.suggestions.places}
-          />
-          <br />
           on{' '}
           <DateTimeField
             value={draft.happenedAt}
@@ -147,8 +139,16 @@ export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps)
             suggestions={lists.suggestions.descriptions}
           />
         </p>
-        <TagPicker
-          recentTags={lists.suggestions.tags}
+        <PlacePicker
+          recentPlaces={lists.suggestions.places}
+          place={draft.place}
+          onChange={(place) => change({ place })}
+        />
+
+        <NameChips
+          title="Tags"
+          addLabel="New tag"
+          recent={lists.suggestions.tags}
           selected={draft.tags}
           onChange={(tags) => change({ tags })}
         />
