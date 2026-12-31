@@ -1,9 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, configure, render } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import type { TestClient } from './testClient.ts';
 import { App } from '../../src/web/App.tsx';
+
+// Close the app after each test, so nothing it is still loading can update a page that is gone.
+afterEach(cleanup);
 
 // Password checks are slow on purpose, so wait longer than the usual second.
 configure({ asyncUtilTimeout: 5000 });
@@ -22,7 +25,6 @@ HTMLDialogElement.prototype.close = function () {
  * to the real server code and a real database, without a network.
  */
 export function renderApp(client: TestClient, address = '/') {
-  cleanup();
   vi.stubGlobal('fetch', (path: string, options: RequestInit = {}) => {
     const body =
       typeof options.body === 'string' ? (JSON.parse(options.body) as unknown) : undefined;
