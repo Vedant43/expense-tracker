@@ -97,6 +97,11 @@ export interface EntryList {
   hasMore: boolean;
 }
 
+/** What the History screen lists. */
+export interface History extends EntryList {
+  payments: Payment[];
+}
+
 export interface Account {
   id: string;
   name: string;

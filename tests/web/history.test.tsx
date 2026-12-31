@@ -46,3 +46,29 @@ it('returns to the same month after looking at an entry', async () => {
   await user.click(await screen.findByRole('button', { name: 'Cancel' }));
   expect(await screen.findByRole('heading', { name: 'November 2025' })).toBeTruthy();
 });
+
+it('lists repayments without counting them as money in', async () => {
+  const me = signedInUser();
+  const personId = await me.addPerson('Rahul');
+  await me.request('PUT', '/api/settlements', {
+    type: 'payment',
+    id: crypto.randomUUID(),
+    happenedAt: '2025-10-05T10:00:00',
+    personId,
+    direction: 'received',
+    accountId: me.idOf('SBI'),
+    amount: 300,
+    allocations: [],
+  });
+
+  const user = renderApp(me, '/history?month=2025-10');
+  await screen.findByRole('table');
+  const row = [...screen.getAllByRole('row')[1]!.children].map((cell) => cell.textContent);
+  expect(row).toEqual(['5SunOct', 'Rahul paid me₹300 repaid · into SBI', '', '']);
+
+  await user.click(screen.getByLabelText('Repayments'));
+  await user.type(screen.getByLabelText('Search'), 'rah');
+  await waitFor(() => expect(shownTitles()).toEqual(['Rahul paid me']));
+  await user.click(screen.getByLabelText('Expenses'));
+  expect(await screen.findByText('No entries found.')).toBeTruthy();
+});

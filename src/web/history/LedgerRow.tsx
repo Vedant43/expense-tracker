@@ -1,35 +1,27 @@
 import { Link } from 'react-router';
-import type { Entry, Lists } from '../../shared/api.ts';
-import { getMyShare } from '../../shared/split.ts';
-import { describeEntry } from '../entries/describeEntry.ts';
+import type { Lists } from '../../shared/api.ts';
 import { formatDay, formatNumber, formatShortMonth, formatShortWeekday } from '../format.ts';
+import { describeItem, type HistoryItem } from './describeItem.ts';
 
 interface LedgerRowProps {
-  entry: Entry;
+  item: HistoryItem;
   lists: Lists;
   dateCell: { date: string; rowCount: number } | undefined;
 }
 
-export function LedgerRow({ entry, lists, dateCell }: LedgerRowProps) {
-  const { title, detail, amount } = describeEntry(entry, lists);
-  const isTransfer = entry.type === 'transfer';
-
+export function LedgerRow({ item, lists, dateCell }: LedgerRowProps) {
+  const { title, detail, address, ...amounts } = describeItem(item, lists);
   return (
     <tr>
       {dateCell && <DateCell {...dateCell} />}
       <td>
-        <Link className="ledger-link" to={`/entries/${entry.type}/${entry.id}`}>
+        <Link className="ledger-link" to={address}>
           <span className="entry-title">{title}</span>
-          <span className="entry-detail">
-            {/* A transfer is neither money out nor money in. */}
-            {isTransfer ? `${amount} moved · ${detail}` : detail}
-          </span>
+          <span className="entry-detail">{detail}</span>
         </Link>
       </td>
-      <td className="ledger-amount">
-        {entry.type === 'expense' && formatNumber(getMyShare(entry))}
-      </td>
-      <td className="ledger-amount">{entry.type === 'money_in' && formatNumber(entry.amount)}</td>
+      <td className="ledger-amount">{amounts.out !== undefined && formatNumber(amounts.out)}</td>
+      <td className="ledger-amount">{amounts.in !== undefined && formatNumber(amounts.in)}</td>
     </tr>
   );
 }

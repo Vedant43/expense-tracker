@@ -5,13 +5,15 @@ import { RequestError } from '../errors.ts';
 import type { LocalTimeEnv } from '../localTime.ts';
 import {
   entryTypeSchema,
+  historyTypeSchema,
   idSchema,
   monthSchema,
   readBody,
   readValue,
   versionSchema,
 } from '../requestValues.ts';
-import { findEntries, findEntry, type EntryFilter } from './queries.ts';
+import { getHistory, type HistoryFilter } from '../overview/history.ts';
+import { findEntry } from './queries.ts';
 import { overpaidSchema, parseEntry } from './schema.ts';
 import { deleteEntry, saveEntry } from './service.ts';
 
@@ -22,13 +24,13 @@ export function createEntryRoutes(database: Database) {
 
   routes.get('/', async (c) => {
     const { month, type, text } = c.req.query();
-    const filter: EntryFilter = {};
+    const filter: HistoryFilter = {};
     if (month) filter.month = readValue(monthSchema, month);
-    if (type) filter.type = readValue(entryTypeSchema, type);
+    if (type) filter.type = readValue(historyTypeSchema, type);
     if (text?.trim()) filter.text = text.trim().slice(0, MAX_SEARCH_LENGTH);
 
     const userId = c.get('user').id;
-    return c.json(await runAsUser(database, userId, (tx) => findEntries(tx, filter)));
+    return c.json(await runAsUser(database, userId, (tx) => getHistory(tx, filter)));
   });
 
   routes.get('/:type/:id', async (c) => {

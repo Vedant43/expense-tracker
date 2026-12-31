@@ -14,6 +14,8 @@ const TYPE_CHOICES = [
   { id: 'expense', name: 'Expenses' },
   { id: 'money_in', name: 'Money In' },
   { id: 'transfer', name: 'Transfers' },
+  { id: 'treat', name: 'Treats' },
+  { id: 'payment', name: 'Repayments' },
 ];
 
 export function HistoryPage() {
@@ -51,7 +53,7 @@ export function HistoryPage() {
           <MonthSwitcher month={month} onChange={setMonth} />
         )}
         {history.data && lists.data ? (
-          <AccountBook list={history.data} lists={lists.data} />
+          <AccountBook history={history.data} lists={lists.data} />
         ) : (
           <QueryStatus error={history.error ?? lists.error} onRetry={retry} />
         )}

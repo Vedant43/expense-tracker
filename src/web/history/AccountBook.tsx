@@ -1,14 +1,18 @@
-import type { Entry, EntryList, Lists } from '../../shared/api.ts';
+import type { History, Lists } from '../../shared/api.ts';
+import type { HistoryItem } from './describeItem.ts';
 import { LedgerRow } from './LedgerRow.tsx';
 
 interface AccountBookProps {
-  list: EntryList;
+  history: History;
   lists: Lists;
 }
 
-/** Entries by day, with money out and money in in their own columns. */
-export function AccountBook({ list, lists }: AccountBookProps) {
-  if (list.entries.length === 0) return <p className="muted">No entries found.</p>;
+/** Everything by day, with money out and money in in their own columns. */
+export function AccountBook({ history, lists }: AccountBookProps) {
+  const items = [...history.entries, ...history.payments].sort((first, second) =>
+    second.happenedAt.localeCompare(first.happenedAt),
+  );
+  if (items.length === 0) return <p className="muted">No entries found.</p>;
 
   return (
     <>
@@ -21,33 +25,33 @@ export function AccountBook({ list, lists }: AccountBookProps) {
             <th scope="col">In</th>
           </tr>
         </thead>
-        {groupByDay(list.entries).map(([date, entries]) => (
+        {groupByDay(items).map(([date, dayItems]) => (
           <tbody key={date}>
-            {entries.map((entry, index) => (
+            {dayItems.map((item, index) => (
               <LedgerRow
-                key={entry.id}
-                entry={entry}
+                key={item.id}
+                item={item}
                 lists={lists}
-                // The date is written once, beside the first entry of its day.
-                dateCell={index === 0 ? { date, rowCount: entries.length } : undefined}
+                // The date is written once, beside the first line of its day.
+                dateCell={index === 0 ? { date, rowCount: dayItems.length } : undefined}
               />
             ))}
           </tbody>
         ))}
       </table>
-      {list.hasMore && (
+      {history.hasMore && (
         <p className="muted">Older entries are not shown. Search or filter to find them.</p>
       )}
     </>
   );
 }
 
-/** Keeps the order of the entries, which is newest first. */
-function groupByDay(entries: Entry[]): [string, Entry[]][] {
-  const days = new Map<string, Entry[]>();
-  for (const entry of entries) {
-    const date = entry.happenedAt.slice(0, 10);
-    days.set(date, [...(days.get(date) ?? []), entry]);
+/** Keeps the order of the items, which is newest first. */
+function groupByDay(items: HistoryItem[]): [string, HistoryItem[]][] {
+  const days = new Map<string, HistoryItem[]>();
+  for (const item of items) {
+    const date = item.happenedAt.slice(0, 10);
+    days.set(date, [...(days.get(date) ?? []), item]);
   }
   return [...days];
 }

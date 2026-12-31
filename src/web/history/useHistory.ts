@@ -1,10 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type { EntryList } from '../../shared/api.ts';
+import type { History } from '../../shared/api.ts';
 import { callApi } from '../api/client.ts';
 
 export interface HistoryFilter {
   month: string;
-  /** An entry type, or empty for every type. */
+  /** An entry type, "payment" for repayments, or empty for every type. */
   type: string;
   /** Searches every month when it is not empty. */
   text: string;
@@ -16,7 +16,7 @@ export function useHistory({ month, type, text }: HistoryFilter) {
 
   return useQuery({
     queryKey: ['history', query.toString()],
-    queryFn: () => callApi<EntryList>('GET', `/entries?${query.toString()}`),
+    queryFn: () => callApi<History>('GET', `/entries?${query.toString()}`),
     placeholderData: keepPreviousData,
   });
 }
