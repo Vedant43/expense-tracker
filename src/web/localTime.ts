@@ -1,0 +1,6 @@
+/** This device's clock time, "YYYY-MM-DDTHH:MM:SS". */
+export function localNow(): string {
+  const now = new Date();
+  const shifted = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+  return shifted.toISOString().slice(0, 19);
+}

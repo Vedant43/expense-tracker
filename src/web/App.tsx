@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { SignInPage } from './auth/SignInPage.tsx';
 import { useSession } from './auth/useSession.ts';
 import { ComingSoonPage } from './components/ComingSoonPage.tsx';
+import { NewEntryPage } from './entries/NewEntryPage.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
 import { SettingsPage } from './settings/SettingsPage.tsx';
 
@@ -24,12 +25,12 @@ export function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="new/:type" element={<NewEntryPage />} />
         <Route element={<AppLayout />}>
           <Route index element={<ComingSoonPage title="Home" />} />
           <Route path="history" element={<ComingSoonPage title="History" />} />
           <Route path="people" element={<ComingSoonPage title="People" />} />
           <Route path="insights" element={<ComingSoonPage title="Insights" />} />
-          <Route path="new/:type" element={<ComingSoonPage title="New entry" />} />
           <Route path="settings" element={<SettingsPage username={session.data.username} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

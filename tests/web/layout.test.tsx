@@ -1,32 +1,20 @@
 // @vitest-environment jsdom
 import { screen } from '@testing-library/react';
-import { afterAll, beforeAll, expect, it } from 'vitest';
-import { createApp } from '../../src/server/app.ts';
-import type { Database } from '../../src/server/database/connection.ts';
-import { migrate } from '../../src/server/database/migrate.ts';
+import { expect, it } from 'vitest';
 import { renderApp } from '../support/renderApp.tsx';
-import { SignedInUser } from '../support/signedInUser.ts';
-import { openTestDatabase } from '../support/testDatabase.ts';
+import { useSignedInUser } from '../support/signedInApp.ts';
 
-let database: Database;
-let me: SignedInUser;
-
-beforeAll(async () => {
-  database = await openTestDatabase();
-  await migrate(database);
-  me = await SignedInUser.create(createApp({ database }), database, 'vedant');
-}, 30_000);
-afterAll(() => database.close());
+const signedInUser = useSignedInUser();
 
 it('has five destinations in order', async () => {
-  renderApp(me);
+  renderApp(signedInUser());
   const navigation = await screen.findByRole('navigation', { name: 'Main' });
   const labels = [...navigation.children].map((item) => item.textContent);
   expect(labels).toEqual(['Home', 'History', 'Add', 'People', 'Insights']);
 });
 
 it('opens the chosen screen and marks it as current', async () => {
-  const user = renderApp(me);
+  const user = renderApp(signedInUser());
   await user.click(await screen.findByRole('link', { name: 'History' }));
   expect(await screen.findByRole('heading', { name: 'History' })).toBeTruthy();
   const current = screen.getByRole('link', { current: 'page' });
@@ -34,16 +22,16 @@ it('opens the chosen screen and marks it as current', async () => {
 });
 
 it('asks what to add', async () => {
-  const user = renderApp(me);
+  const user = renderApp(signedInUser());
   await user.click(await screen.findByRole('button', { name: 'Add' }));
   expect(screen.getByRole('dialog', { name: 'Add' })).toBeTruthy();
-  await user.click(screen.getByRole('link', { name: 'Transfer' }));
-  expect(window.location.pathname).toBe('/new/transfer');
+  await user.click(screen.getByRole('link', { name: 'Expense' }));
+  expect(window.location.pathname).toBe('/new/expense');
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
 it('signs out and back in', async () => {
-  const user = renderApp(me, '/settings');
+  const user = renderApp(signedInUser(), '/settings');
   await user.click(await screen.findByRole('button', { name: 'Sign out' }));
 
   await user.type(await screen.findByLabelText('Name'), 'vedant');
