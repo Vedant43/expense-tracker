@@ -24,6 +24,7 @@ import {
 import { SplitSummary } from './SplitSummary.tsx';
 import { SplitTable } from './SplitTable.tsx';
 import { SubcategoryPicker } from './SubcategoryPicker.tsx';
+import { TagPicker } from './TagPicker.tsx';
 import { toTreatDraft } from './switchDraft.ts';
 import { useEntryForm } from './useEntryForm.ts';
 
@@ -146,6 +147,11 @@ export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps)
             suggestions={lists.suggestions.descriptions}
           />
         </p>
+        <TagPicker
+          recentTags={lists.suggestions.tags}
+          selected={draft.tags}
+          onChange={(tags) => change({ tags })}
+        />
         <MoreDetails
           summary="More details"
           startsOpen={others.length > 0 || hasDetails(initialDraft)}

@@ -5,7 +5,6 @@ import { ItemList } from './ItemList.tsx';
 import { NotesField } from './NotesField.tsx';
 import { OtherCategories } from './OtherCategories.tsx';
 import { toTotal } from './splitDraft.ts';
-import { TagPicker } from './TagPicker.tsx';
 
 interface ExpenseDetailsProps {
   lists: Lists;
@@ -15,7 +14,7 @@ interface ExpenseDetailsProps {
   isInvalid: (field: string) => boolean;
 }
 
-/** What most expenses do not need: items, several categories, tags and notes. */
+/** What most expenses do not need: items, several categories and notes. */
 export function ExpenseDetails({
   lists,
   draft,
@@ -45,11 +44,6 @@ export function ExpenseDetails({
           invalid={isInvalid('otherCategories')}
         />
       </FormSection>
-      <TagPicker
-        recentTags={lists.suggestions.tags}
-        selected={draft.tags}
-        onChange={(tags) => change({ tags })}
-      />
       <FormSection title="Notes">
         <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
       </FormSection>
@@ -57,6 +51,6 @@ export function ExpenseDetails({
   );
 }
 
-export function hasDetails({ items, otherCategories, tags, notes }: Draft<ExpenseEntry>): boolean {
-  return items.length + otherCategories.length + tags.length + notes.length > 0;
+export function hasDetails({ items, otherCategories, notes }: Draft<ExpenseEntry>): boolean {
+  return items.length + otherCategories.length + notes.length > 0;
 }
