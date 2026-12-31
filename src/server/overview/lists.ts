@@ -20,9 +20,14 @@ export async function getLists(tx: Transaction): Promise<Lists> {
         tx,
         `SELECT description AS value, happened_at FROM bills
          UNION ALL SELECT description, happened_at FROM money_in
-         UNION ALL SELECT description, happened_at FROM transfers`,
+         UNION ALL SELECT description, happened_at FROM transfers
+         UNION ALL SELECT description, happened_at FROM treats_received`,
       ),
-      places: await getSuggestions(tx, 'SELECT place AS value, happened_at FROM bills'),
+      places: await getSuggestions(
+        tx,
+        `SELECT place AS value, happened_at FROM bills
+         UNION ALL SELECT place, happened_at FROM treats_received`,
+      ),
       senders: await getSuggestions(tx, 'SELECT received_from AS value, happened_at FROM money_in'),
     },
   };

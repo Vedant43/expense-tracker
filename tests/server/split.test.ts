@@ -89,3 +89,17 @@ it.each<[string, () => Partial<ExpenseEntry>, string]>([
   const problem = await signedInUser().getProblem('PUT', '/api/entries', dinner(changes()));
   expect(problem).toMatchObject({ status: 400, field });
 });
+
+it('counts a treat as a visit that cost me nothing', async () => {
+  const me = signedInUser();
+  const saved = await me.save(me.treat(rahul, { happenedAt: '2025-04-02T10:00:00' }));
+  expect(await me.get(`/api/entries/treat/${saved.id}`)).toEqual(saved);
+  expect((await me.save({ ...saved, amount: 150 })).version).toBe(2);
+
+  const home = await me.get<HomeSummary>('/api/home?month=2025-04');
+  expect(home).toMatchObject({ spending: 0, netCashFlow: 0 });
+  expect(home.entries).toHaveLength(1);
+
+  const problem = await me.getProblem('PUT', '/api/entries', me.treat(''));
+  expect(problem).toMatchObject({ status: 400, field: 'giverId' });
+});

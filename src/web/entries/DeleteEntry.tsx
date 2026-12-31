@@ -30,8 +30,10 @@ export function DeleteEntry({ entry }: { entry: Entry }) {
       {isAsking && (
         <Sheet title="Delete this entry?" onClose={() => setIsAsking(false)}>
           <p>
-            {formatRupees(entry.amount)}
-            {entry.description && ` · ${entry.description}`}. This cannot be undone.
+            {[entry.amount && formatRupees(entry.amount), entry.description]
+              .filter(Boolean)
+              .join(' · ') || 'This treat'}
+            . This cannot be undone.
           </p>
           {deleting.isError && (
             <p className="problem" role="alert">

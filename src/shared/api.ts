@@ -8,7 +8,7 @@ export interface ApiProblem {
   field?: string;
 }
 
-export const ENTRY_TYPES = ['expense', 'money_in', 'transfer'] as const;
+export const ENTRY_TYPES = ['expense', 'treat', 'money_in', 'transfer'] as const;
 export type EntryType = (typeof ENTRY_TYPES)[number];
 
 interface EntryBase {
@@ -46,6 +46,17 @@ export interface ExpenseEntry extends EntryBase {
   split: SplitPart[] | null;
 }
 
+/** Somebody treated me. It costs me nothing, but still counts as a visit. */
+export interface TreatEntry extends Omit<EntryBase, 'amount'> {
+  type: 'treat';
+  /** What it was worth. Empty when I do not know. */
+  amount: number | null;
+  giverId: string;
+  subcategoryId: string;
+  place: string;
+  notes: string;
+}
+
 export interface MoneyInEntry extends EntryBase {
   type: 'money_in';
   accountId: string;
@@ -60,7 +71,7 @@ export interface TransferEntry extends EntryBase {
   toAccountId: string;
 }
 
-export type Entry = ExpenseEntry | MoneyInEntry | TransferEntry;
+export type Entry = ExpenseEntry | TreatEntry | MoneyInEntry | TransferEntry;
 
 export interface EntryList {
   entries: Entry[];

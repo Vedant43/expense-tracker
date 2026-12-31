@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Entry } from '../../shared/api.ts';
-import { ME } from '../../shared/split.ts';
+import { ME } from '../../money/index.ts';
 import { RequestError } from '../errors.ts';
 import { checkSplit } from './checkSplit.ts';
 
@@ -56,6 +56,16 @@ const expenseSchema = z.strictObject({
   split: z.array(splitPartSchema).min(2, 'Choose who was there.').max(MAX_PEOPLE).nullable(),
 });
 
+const treatSchema = z.strictObject({
+  ...baseFields,
+  type: z.literal('treat'),
+  amount: baseFields.amount.nullable(),
+  giverId: choice('Choose who treated you.'),
+  subcategoryId: choice('Choose a category and subcategory.'),
+  place: text(200),
+  notes: text(2000),
+});
+
 const moneyInSchema = z.strictObject({
   ...baseFields,
   type: z.literal('money_in'),
@@ -72,7 +82,12 @@ const transferSchema = z.strictObject({
   toAccountId: choice('Choose the account it goes to.'),
 });
 
-const entrySchema = z.discriminatedUnion('type', [expenseSchema, moneyInSchema, transferSchema]);
+const entrySchema = z.discriminatedUnion('type', [
+  expenseSchema,
+  treatSchema,
+  moneyInSchema,
+  transferSchema,
+]);
 
 /** Checks an entry sent by a device. `localNow` is the user's own clock time. */
 export function parseEntry(input: unknown, localNow: string): Entry {

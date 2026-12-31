@@ -6,18 +6,27 @@ export function toLedger(entries: Entry[]): Ledger {
   const ledger = emptyLedger();
 
   for (const entry of entries) {
-    const { id, amount } = entry;
+    const { id } = entry;
     const date = entry.happenedAt.slice(0, 10);
 
     switch (entry.type) {
       case 'expense':
         ledger.bills.push(toBill(entry, date));
         break;
+      case 'treat':
+        ledger.treats.push({
+          id,
+          date,
+          giver: entry.giverId,
+          subcategoryId: entry.subcategoryId,
+          value: entry.amount,
+        });
+        break;
       case 'money_in':
         ledger.moneyIn.push({
           id,
           date,
-          amount,
+          amount: entry.amount,
           accountId: entry.accountId,
           subcategoryId: entry.subcategoryId,
         });
@@ -26,7 +35,7 @@ export function toLedger(entries: Entry[]): Ledger {
         ledger.transfers.push({
           id,
           date,
-          amount,
+          amount: entry.amount,
           fromAccountId: entry.accountId,
           toAccountId: entry.toAccountId,
         });

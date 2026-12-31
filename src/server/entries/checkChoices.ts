@@ -1,6 +1,6 @@
 import type { Entry } from '../../shared/api.ts';
 import type { Transaction } from '../database/connection.ts';
-import { ME } from '../../shared/split.ts';
+import { ME } from '../../money/index.ts';
 import { RequestError } from '../errors.ts';
 
 /**
@@ -12,12 +12,15 @@ export async function checkChoices(
   entry: Entry,
   savedEntry: Entry | undefined,
 ): Promise<void> {
-  if (entry.accountId) await checkAccount(tx, 'accountId', entry.accountId, savedEntry);
+  if (entry.type !== 'treat' && entry.accountId) {
+    await checkAccount(tx, 'accountId', entry.accountId, savedEntry);
+  }
   await checkPeople(tx, entry, savedEntry);
   if (entry.type === 'transfer') {
     await checkAccount(tx, 'toAccountId', entry.toAccountId, savedEntry);
   } else {
-    await checkSubcategory(tx, entry.type, entry.subcategoryId, savedEntry);
+    const kind = entry.type === 'money_in' ? 'money_in' : 'expense';
+    await checkSubcategory(tx, kind, entry.subcategoryId, savedEntry);
   }
 }
 
@@ -26,6 +29,7 @@ const alreadyUses = (savedEntry: Entry | undefined, id: string) =>
 
 /** Everyone on the entry except me. */
 function getPeopleOn(entry: Entry | undefined): string[] {
+  if (entry?.type === 'treat') return [entry.giverId];
   if (entry?.type !== 'expense') return [];
   const splitPeople = entry.split?.map(({ person }) => person) ?? [];
   return [...entry.companions, ...splitPeople.filter((person) => person !== ME)];

@@ -29,6 +29,12 @@
   border-color: var(--accent);
 }
 
+/* Says what the amount means when it is not simply what I spent. */
+.amount-note {
+  margin: 0;
+  color: var(--text-muted);
+}
+
 /* These run to the edges of a phone. */
 .tiles {
   display: grid;

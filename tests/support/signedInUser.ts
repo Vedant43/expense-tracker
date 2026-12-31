@@ -2,7 +2,13 @@ import { randomUUID } from 'node:crypto';
 import type { createApp } from '../../src/server/app.ts';
 import { createUser } from '../../src/server/auth/users.ts';
 import type { Database } from '../../src/server/database/connection.ts';
-import type { Entry, ExpenseEntry, MoneyInEntry, TransferEntry } from '../../src/shared/api.ts';
+import type {
+  Entry,
+  ExpenseEntry,
+  MoneyInEntry,
+  TransferEntry,
+  TreatEntry,
+} from '../../src/shared/api.ts';
 import { TestClient } from './testClient.ts';
 
 type App = ReturnType<typeof createApp>;
@@ -52,6 +58,21 @@ export class SignedInUser extends TestClient {
       notes: '',
       companions: [],
       split: null,
+      ...changes,
+    };
+  }
+
+  /** A coffee somebody bought me. Its value is unknown unless given. */
+  treat(giverId: string, changes: Partial<TreatEntry> = {}): TreatEntry {
+    const { id, version, happenedAt, description } = this.#newEntry(0);
+    return {
+      ...{ id, version, happenedAt, description },
+      type: 'treat',
+      amount: null,
+      giverId,
+      subcategoryId: this.idOf('expense:Coffee'),
+      place: '',
+      notes: '',
       ...changes,
     };
   }

@@ -20,26 +20,32 @@ const ALL_ENTRIES_SQL = `
             LEFT JOIN bill_payments paid ON paid.bill_id = s.bill_id
                                         AND paid.person_id IS NOT DISTINCT FROM s.person_id
            WHERE s.bill_id = b.id
-          HAVING count(*) > 1) AS split
+          HAVING count(*) > 1) AS split,
+         NULL::uuid AS giver_id
     FROM bills b
     JOIN bill_lines l    ON l.bill_id = b.id AND l.position = 1
     LEFT JOIN bill_payments p ON p.bill_id = b.id AND p.person_id IS NULL
   UNION ALL
+  SELECT 'treat', id, version, happened_at, value,
+         NULL, NULL, subcategory_id,
+         description, place, notes, '', NULL, NULL, giver_id
+    FROM treats_received
+  UNION ALL
   SELECT 'money_in', id, version, happened_at, amount,
          account_id, NULL, subcategory_id,
-         description, '', notes, received_from, NULL, NULL
+         description, '', notes, received_from, NULL, NULL, NULL
     FROM money_in
   UNION ALL
   SELECT 'transfer', id, version, happened_at, amount,
          from_account_id, to_account_id, NULL,
-         description, '', '', '', NULL, NULL
+         description, '', '', '', NULL, NULL, NULL
     FROM transfers`;
 
 // A filter left as NULL matches everything.
 const FIND_ENTRIES_SQL = `
   SELECT e.type, e.id, e.version, e.amount, e.account_id, e.to_account_id, e.subcategory_id,
          e.description, e.place, e.notes, e.received_from,
-         e.companions, e.split,
+         e.companions, e.split, e.giver_id,
          to_char(e.happened_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS happened_at
     FROM (${ALL_ENTRIES_SQL}) e
     LEFT JOIN subcategories s ON s.id = e.subcategory_id
@@ -58,7 +64,7 @@ interface EntryRow {
   id: string;
   version: number;
   happened_at: string;
-  amount: number;
+  amount: number | null;
   account_id: string | null;
   to_account_id: string | null;
   subcategory_id: string | null;
@@ -68,6 +74,7 @@ interface EntryRow {
   received_from: string;
   companions: string[] | null;
   split: SplitPart[] | null;
+  giver_id: string | null;
 }
 
 export interface EntryFilter {
@@ -110,7 +117,6 @@ function toEntry(row: EntryRow): Entry {
     id: row.id,
     version: row.version,
     happenedAt: row.happened_at,
-    amount: row.amount,
     description: row.description,
   };
   switch (row.type) {
@@ -118,6 +124,7 @@ function toEntry(row: EntryRow): Entry {
       return {
         ...base,
         type: 'expense',
+        amount: row.amount!,
         accountId: row.account_id,
         subcategoryId: row.subcategory_id!,
         place: row.place,
@@ -125,10 +132,21 @@ function toEntry(row: EntryRow): Entry {
         companions: row.companions ?? [],
         split: row.split,
       };
+    case 'treat':
+      return {
+        ...base,
+        type: 'treat',
+        amount: row.amount,
+        giverId: row.giver_id!,
+        subcategoryId: row.subcategory_id!,
+        place: row.place,
+        notes: row.notes,
+      };
     case 'money_in':
       return {
         ...base,
         type: 'money_in',
+        amount: row.amount!,
         accountId: row.account_id!,
         subcategoryId: row.subcategory_id!,
         receivedFrom: row.received_from,
@@ -138,6 +156,7 @@ function toEntry(row: EntryRow): Entry {
       return {
         ...base,
         type: 'transfer',
+        amount: row.amount!,
         accountId: row.account_id!,
         toAccountId: row.to_account_id!,
       };

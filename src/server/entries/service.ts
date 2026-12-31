@@ -12,9 +12,11 @@ import { insertExpense, updateExpense } from './expenses.ts';
 import { insertMoneyIn, updateMoneyIn } from './moneyIn.ts';
 import { findEntry } from './queries.ts';
 import { insertTransfer, updateTransfer } from './transfers.ts';
+import { insertTreat, updateTreat } from './treats.ts';
 
 const TABLES: Record<EntryType, string> = {
   expense: 'bills',
+  treat: 'treats_received',
   money_in: 'money_in',
   transfer: 'transfers',
 };
@@ -94,6 +96,8 @@ function insertEntry(tx: Transaction, userId: string, entry: Entry): Promise<voi
   switch (entry.type) {
     case 'expense':
       return insertExpense(tx, userId, entry);
+    case 'treat':
+      return insertTreat(tx, userId, entry);
     case 'money_in':
       return insertMoneyIn(tx, userId, entry);
     case 'transfer':
@@ -105,6 +109,8 @@ function updateEntry(tx: Transaction, userId: string, entry: Entry): Promise<voi
   switch (entry.type) {
     case 'expense':
       return updateExpense(tx, userId, entry);
+    case 'treat':
+      return updateTreat(tx, entry);
     case 'money_in':
       return updateMoneyIn(tx, entry);
     case 'transfer':

@@ -1,5 +1,5 @@
 import type { ExpenseEntry, SplitPart } from '../../shared/api.ts';
-import { ME } from '../../shared/split.ts';
+import { ME } from '../../money/index.ts';
 import type { Transaction } from '../database/connection.ts';
 
 /** An expense is a bill with one category, and a share and payment for each person. */

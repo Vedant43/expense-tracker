@@ -1,18 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { Entry } from '../../shared/api.ts';
 import { ApiError, callApi } from '../api/client.ts';
 import { useGoBack } from '../layout/useGoBack.ts';
-import { parseAmount, type Draft } from './draft.ts';
+import { toEntry, type AnyDraft } from './draft.ts';
 
 /** Holds a draft and saves it. A failed save keeps everything that was typed. */
-export function useEntryForm<SavedEntry extends Entry>(initialDraft: Draft<SavedEntry>) {
+export function useEntryForm<SomeDraft extends AnyDraft>(initialDraft: SomeDraft) {
   const [draft, setDraft] = useState(initialDraft);
   const queryClient = useQueryClient();
   const goBack = useGoBack();
 
   const saving = useMutation({
-    mutationFn: () => callApi('PUT', '/entries', { ...draft, amount: parseAmount(draft.amount) }),
+    mutationFn: () => callApi('PUT', '/entries', toEntry(draft)),
     onSuccess: async () => {
       // Every total and list may have changed.
       await queryClient.invalidateQueries();
@@ -20,7 +19,7 @@ export function useEntryForm<SavedEntry extends Entry>(initialDraft: Draft<Saved
     },
   });
 
-  function change(changes: Partial<Draft<SavedEntry>>) {
+  function change(changes: Partial<SomeDraft>) {
     setDraft((current) => ({ ...current, ...changes }));
     if (saving.isError) saving.reset();
   }

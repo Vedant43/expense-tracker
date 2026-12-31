@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import type { Entry, Lists } from '../../shared/api.ts';
+import { getMyShare } from '../../shared/split.ts';
 import { describeEntry } from '../entries/describeEntry.ts';
 import { formatDay, formatNumber, formatShortMonth, formatShortWeekday } from '../format.ts';
 
@@ -25,7 +26,9 @@ export function LedgerRow({ entry, lists, dateCell }: LedgerRowProps) {
           </span>
         </Link>
       </td>
-      <td className="ledger-amount">{entry.type === 'expense' && formatNumber(entry.amount)}</td>
+      <td className="ledger-amount">
+        {entry.type === 'expense' && formatNumber(getMyShare(entry))}
+      </td>
       <td className="ledger-amount">{entry.type === 'money_in' && formatNumber(entry.amount)}</td>
     </tr>
   );

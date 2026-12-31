@@ -1,6 +1,5 @@
-import { checkLedger } from '../../money/index.ts';
+import { checkLedger, ME } from '../../money/index.ts';
 import type { ExpenseEntry } from '../../shared/api.ts';
-import { ME } from '../../shared/split.ts';
 import { RequestError } from '../errors.ts';
 import { toLedger } from '../overview/ledger.ts';
 
