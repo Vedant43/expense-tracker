@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router';
-import type { Lists, PersonDetails } from '../../shared/api.ts';
+import type { Lists, OpenItem, PersonDetails } from '../../shared/api.ts';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { QueryStatus } from '../components/QueryStatus.tsx';
 import { describeEntry } from '../entries/describeEntry.ts';
@@ -28,7 +28,7 @@ export function PersonPage() {
         <NamePerson key={id} label="Edit name" person={person.data} />
       </PageHeader>
       <p className="overall">{describeBalance(person.data)}</p>
-      {person.data.openBills.length > 0 && <OpenBills person={person.data} lists={lists.data} />}
+      {person.data.openItems.length > 0 && <OpenItems person={person.data} lists={lists.data} />}
     </>
   );
 }
@@ -41,7 +41,7 @@ function describeBalance({ name, owedToMe, iOwe }: PersonDetails): string {
   return owedToMe > 0 ? 'You owe each other the same amount.' : 'You are settled.';
 }
 
-function OpenBills({ person, lists }: { person: PersonDetails; lists: Lists }) {
+function OpenItems({ person, lists }: { person: PersonDetails; lists: Lists }) {
   return (
     <table className="owed-table">
       <thead>
@@ -52,21 +52,29 @@ function OpenBills({ person, lists }: { person: PersonDetails; lists: Lists }) {
         </tr>
       </thead>
       <tbody>
-        {person.openBills.map(({ expense, outstanding }) => (
-          <tr key={expense.id}>
+        {person.openItems.map((item) => (
+          <tr key={item.id}>
             <th scope="row">
-              <Link className="person-link" to={`/entries/expense/${expense.id}`}>
-                {describeEntry(expense, lists).title}
-                <span className="entry-detail">
-                  {formatShortDay(expense.happenedAt.slice(0, 10))}
-                </span>
-              </Link>
+              <OpenItemName item={item} lists={lists} />
             </th>
-            <OwedCell amount={outstanding} />
-            <OwedCell amount={-outstanding} />
+            <OwedCell amount={item.outstanding} />
+            <OwedCell amount={-item.outstanding} />
           </tr>
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** A bill opens its expense. Credit has no page of its own. */
+function OpenItemName({ item, lists }: { item: OpenItem; lists: Lists }) {
+  const date = <span className="entry-detail">{formatShortDay(item.happenedAt.slice(0, 10))}</span>;
+  if (item.kind === 'credit')
+    return <span className="person-link">Credit from a payment{date}</span>;
+  return (
+    <Link className="person-link" to={`/entries/expense/${item.id}`}>
+      {describeEntry(item.expense, lists).title}
+      {date}
+    </Link>
   );
 }

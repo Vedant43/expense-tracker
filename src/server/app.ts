@@ -13,6 +13,7 @@ import { handleError, notFound, RequestError } from './errors.ts';
 import { readLocalTime, type LocalTimeEnv } from './localTime.ts';
 import { createOverviewRoutes } from './overview/routes.ts';
 import { createPeopleRoutes } from './people/routes.ts';
+import { createSettlementRoutes } from './settlements/routes.ts';
 
 const MAX_REQUEST_BYTES = 64 * 1024;
 
@@ -50,6 +51,7 @@ function createSignedInRoutes(database: Database) {
   routes.route('/', createOverviewRoutes(database));
   routes.route('/entries', createEntryRoutes(database));
   routes.route('/people', createPeopleRoutes(database));
+  routes.route('/settlements', createSettlementRoutes(database));
   routes.all('*', () => {
     throw notFound();
   });

@@ -7,9 +7,11 @@ import {
   type Transaction,
 } from '../database/connection.ts';
 import { RequestError } from '../errors.ts';
-import { checkChoices } from './checkChoices.ts';
+import { lockPeople } from '../settlements/service.ts';
+import { checkChoices, getPeopleOn } from './checkChoices.ts';
 import { insertExpense, updateExpense } from './expenses.ts';
 import { insertMoneyIn, updateMoneyIn } from './moneyIn.ts';
+import { refuseOverpaid, refuseSettled } from './protectPayments.ts';
 import { findEntry } from './queries.ts';
 import { insertTransfer, updateTransfer } from './transfers.ts';
 import { insertTreat, updateTreat } from './treats.ts';
@@ -57,8 +59,11 @@ async function saveInTransaction(tx: Transaction, userId: string, entry: Entry):
   }
 
   await checkChoices(tx, entry, savedEntry);
-  if (savedEntry) await updateEntry(tx, userId, entry);
-  else await insertEntry(tx, userId, entry);
+  if (savedEntry) {
+    await lockPeople(tx, [...getPeopleOn(savedEntry), ...getPeopleOn(entry)]);
+    await updateEntry(tx, userId, entry);
+    if (entry.type === 'expense') await refuseOverpaid(tx, entry.id);
+  } else await insertEntry(tx, userId, entry);
   return { ...entry, version: entry.version + 1 };
 }
 
@@ -71,6 +76,7 @@ export async function deleteEntry(
     const savedVersion = await lockEntry(tx, type, id);
     if (savedVersion === undefined) return; // Already deleted, which is what was asked for.
     if (savedVersion !== version) throw changedElsewhere();
+    if (type === 'expense') await refuseSettled(tx, id);
     await tx.query(`DELETE FROM ${TABLES[type]} WHERE id = $1`, [id]);
   });
 }

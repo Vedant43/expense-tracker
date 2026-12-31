@@ -1,12 +1,22 @@
 import { emptyLedger, ME, type Bill, type Ledger } from '../../money/index.ts';
-import type { Entry, ExpenseEntry } from '../../shared/api.ts';
+import type { Entry, ExpenseEntry, Settlement } from '../../shared/api.ts';
 import type { Transaction } from '../database/connection.ts';
 import { findEntries } from '../entries/queries.ts';
+import { findSettlements } from '../settlements/queries.ts';
 
-/** Every entry, and the facts calculated from them. Totals always use everything. */
-export async function loadLedger(tx: Transaction): Promise<{ entries: Entry[]; ledger: Ledger }> {
+interface LoadedLedger {
+  entries: Entry[];
+  settlements: Settlement[];
+  ledger: Ledger;
+}
+
+/** Everything saved, and the facts to calculate from. Totals always use everything. */
+export async function loadLedger(tx: Transaction): Promise<LoadedLedger> {
   const { entries } = await findEntries(tx, {}, Number.MAX_SAFE_INTEGER - 1);
-  return { entries, ledger: toLedger(entries) };
+  const settlements = await findSettlements(tx);
+  const ledger = toLedger(entries);
+  for (const settlement of settlements) addSettlement(ledger, settlement);
+  return { entries, settlements, ledger };
 }
 
 /** Turns saved entries into the facts the money rules work with. */
@@ -69,4 +79,31 @@ function toBill(entry: ExpenseEntry, date: string): Bill {
       ),
     companions,
   };
+}
+
+export function addSettlement(ledger: Ledger, settlement: Settlement): void {
+  const { id, personId: person } = settlement;
+  const date = settlement.happenedAt.slice(0, 10);
+
+  switch (settlement.type) {
+    case 'payment': {
+      const { direction, amount, accountId } = settlement;
+      const allocations = settlement.allocations.map(({ kind, id: targetId, amount }) => ({
+        target: kind === 'bill' ? { kind, billId: targetId } : { kind, settlementId: targetId },
+        amount,
+      }));
+      ledger.settlements.push({ id, date, person, direction, amount, accountId, allocations });
+      break;
+    }
+    case 'set_off': {
+      const { theyOweMe, iOweThem } = settlement;
+      ledger.offsets.push({ id, date, person, theyOweMe, iOweThem });
+      break;
+    }
+    case 'forgiveness': {
+      const { billId, amount } = settlement;
+      ledger.forgiven.push({ id, date, person, billId, amount });
+      break;
+    }
+  }
 }

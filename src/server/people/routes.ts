@@ -2,8 +2,8 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import type { SignedInEnv } from '../auth/routes.ts';
 import { runAsUser, type Database } from '../database/connection.ts';
-import { notFound, RequestError } from '../errors.ts';
-import { idSchema, readValue } from '../requestValues.ts';
+import { notFound } from '../errors.ts';
+import { idSchema, readBody, readValue } from '../requestValues.ts';
 import { getPeopleWithBalances, getPersonDetails } from './balances.ts';
 import { savePerson } from './service.ts';
 
@@ -31,11 +31,8 @@ export function createPeopleRoutes(database: Database) {
   });
 
   routes.put('/', async (c) => {
-    const result = personSchema.safeParse(await c.req.json());
-    if (!result.success) {
-      throw new RequestError(400, 'INVALID', result.error.issues[0]!.message, 'name');
-    }
-    await savePerson(database, c.get('user').id, result.data);
+    const person = readBody(personSchema, await c.req.json());
+    await savePerson(database, c.get('user').id, person);
     return c.body(null, 204);
   });
 

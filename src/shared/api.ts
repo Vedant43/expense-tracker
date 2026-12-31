@@ -115,15 +115,66 @@ export interface PersonBalance extends Person {
   iOwe: number;
 }
 
-export interface OpenBill {
-  expense: ExpenseEntry;
+interface OpenItemBase {
+  /** The id of the bill, or of the payment the credit came from. */
+  id: string;
+  happenedAt: string;
   /** Positive when they owe me, negative when I owe them. */
   outstanding: number;
 }
 
+/** Something not settled yet: a bill, or credit left over from a payment. */
+export type OpenItem =
+  (OpenItemBase & { kind: 'bill'; expense: ExpenseEntry }) | (OpenItemBase & { kind: 'credit' });
+
+interface SettlementBase {
+  /** Made on the device, so sending the same one twice cannot record it twice. */
+  id: string;
+  happenedAt: string;
+  personId: string;
+}
+
+/** What part of a payment is for. Anything not allocated is kept as credit. */
+export interface PaymentAllocation {
+  kind: OpenItem['kind'];
+  id: string;
+  amount: number;
+}
+
+export interface Payment extends SettlementBase {
+  type: 'payment';
+  /** Whether I received the money or paid it. */
+  direction: 'received' | 'paid';
+  accountId: string;
+  amount: number;
+  allocations: PaymentAllocation[];
+}
+
+export interface BillAmount {
+  billId: string;
+  amount: number;
+}
+
+/** Closes bills in opposite directions. No money moves. */
+export interface SetOff extends SettlementBase {
+  type: 'set_off';
+  theyOweMe: BillAmount[];
+  iOweThem: BillAmount[];
+}
+
+/** I gave up on a debt, so it becomes my own spending in the month of the bill. */
+export interface Forgiveness extends SettlementBase, BillAmount {
+  type: 'forgiveness';
+}
+
+/** The ways to close a debt. They can be recorded and deleted, but not edited. */
+export type Settlement = Payment | SetOff | Forgiveness;
+
 export interface PersonDetails extends PersonBalance {
   /** Oldest first. */
-  openBills: OpenBill[];
+  openItems: OpenItem[];
+  /** Newest first. */
+  settlements: Settlement[];
 }
 
 /** Everything the forms offer. */

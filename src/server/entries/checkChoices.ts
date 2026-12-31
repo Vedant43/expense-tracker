@@ -28,7 +28,7 @@ const alreadyUses = (savedEntry: Entry | undefined, id: string) =>
   savedEntry !== undefined && Object.values(savedEntry).includes(id);
 
 /** Everyone on the entry except me. */
-function getPeopleOn(entry: Entry | undefined): string[] {
+export function getPeopleOn(entry: Entry | undefined): string[] {
   if (entry?.type === 'treat') return [entry.giverId];
   if (entry?.type !== 'expense') return [];
   const splitPeople = entry.split?.map(({ person }) => person) ?? [];
