@@ -1,12 +1,18 @@
 import type { Account, Category, Lists } from '../../shared/api.ts';
 import type { Transaction } from '../database/connection.ts';
+import { findEntries } from '../entries/queries.ts';
+import { findUsuals } from './usuals.ts';
 
 const MAX_SUGGESTIONS = 50;
+/** Usuals come from recent habits, not from years ago. */
+const EXPENSES_FOR_USUALS = 200;
 
 export async function getLists(tx: Transaction): Promise<Lists> {
+  const recentExpenses = await findEntries(tx, { type: 'expense' }, EXPENSES_FOR_USUALS);
   return {
     accounts: await getAccounts(tx),
     categories: await getCategories(tx),
+    usuals: findUsuals(recentExpenses.entries),
     suggestions: {
       descriptions: await getSuggestions(
         tx,

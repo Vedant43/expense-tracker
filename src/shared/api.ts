@@ -78,6 +78,8 @@ export interface Category {
 export interface Lists {
   accounts: Account[];
   categories: Category[];
+  /** The expenses entered most often, ready to repeat. */
+  usuals: ExpenseEntry[];
   /** Texts used before, most recent first. */
   suggestions: {
     descriptions: string[];

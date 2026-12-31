@@ -91,3 +91,19 @@ describe('lists', () => {
     expect((await stranger.get<Lists>('/api/lists')).suggestions.places).toEqual([]);
   });
 });
+
+describe('usuals', () => {
+  it('offer the latest copy of what is entered most often', async () => {
+    const petrol = { subcategoryId: stranger.idOf('expense:Petrol'), description: 'Petrol' };
+    await stranger.save(stranger.coffee({ description: 'Only once' }));
+    for (const day of ['01', '02', '03']) {
+      await stranger.save(stranger.coffee({ happenedAt: `2025-02-${day}T10:00:00` }));
+    }
+    await stranger.save(stranger.coffee({ ...petrol, amount: 400 }));
+    const latest = { ...petrol, amount: 500, happenedAt: '2026-02-05T10:00:00' };
+    await stranger.save(stranger.coffee(latest));
+
+    const { usuals } = await stranger.get<Lists>('/api/lists');
+    expect(usuals).toMatchObject([{ amount: 30, happenedAt: '2025-02-03T10:00:00' }, latest]);
+  });
+});
