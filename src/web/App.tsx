@@ -2,7 +2,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { SignInPage } from './auth/SignInPage.tsx';
 import { useSession } from './auth/useSession.ts';
 import { ComingSoonPage } from './components/ComingSoonPage.tsx';
+import { EditEntryPage } from './entries/EditEntryPage.tsx';
 import { NewEntryPage } from './entries/NewEntryPage.tsx';
+import { RepeatEntryPage } from './entries/RepeatEntryPage.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
 import { SettingsPage } from './settings/SettingsPage.tsx';
 
@@ -26,6 +28,8 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route path="new/:type" element={<NewEntryPage />} />
+        <Route path="entries/:type/:id" element={<EditEntryPage />} />
+        <Route path="entries/:type/:id/repeat" element={<RepeatEntryPage />} />
         <Route element={<AppLayout />}>
           <Route index element={<ComingSoonPage title="Home" />} />
           <Route path="history" element={<ComingSoonPage title="History" />} />

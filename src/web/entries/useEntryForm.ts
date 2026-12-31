@@ -1,22 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import type { Entry } from '../../shared/api.ts';
 import { ApiError, callApi } from '../api/client.ts';
+import { useGoBack } from '../layout/useGoBack.ts';
 import { parseAmount, type Draft } from './draft.ts';
 
 /** Holds a draft and saves it. A failed save keeps everything that was typed. */
 export function useEntryForm<SavedEntry extends Entry>(initialDraft: Draft<SavedEntry>) {
   const [draft, setDraft] = useState(initialDraft);
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
+  const goBack = useGoBack();
 
   const saving = useMutation({
     mutationFn: () => callApi('PUT', '/entries', { ...draft, amount: parseAmount(draft.amount) }),
     onSuccess: async () => {
       // Every total and list may have changed.
       await queryClient.invalidateQueries();
-      await navigate('/');
+      goBack();
     },
   });
 

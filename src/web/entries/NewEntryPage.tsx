@@ -1,10 +1,10 @@
-import { Link, Navigate, useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import type { Lists } from '../../shared/api.ts';
-import { PageHeader } from '../components/PageHeader.tsx';
 import { QueryStatus } from '../components/QueryStatus.tsx';
 import { useLists } from '../lists/useLists.ts';
 import type { AnyDraft } from './draft.ts';
 import { EntryForm } from './EntryForm.tsx';
+import { EntryPageLayout } from './EntryPageLayout.tsx';
 import { newExpenseDraft, newMoneyInDraft, newTransferDraft } from './newDrafts.ts';
 
 interface NewEntryKind {
@@ -25,15 +25,12 @@ export function NewEntryPage() {
   if (!kind) return <Navigate to="/" replace />;
 
   return (
-    <main className="app-content">
-      <PageHeader title={kind.title}>
-        <Link to="/">Cancel</Link>
-      </PageHeader>
+    <EntryPageLayout title={kind.title}>
       {lists.data ? (
         <EntryForm lists={lists.data} initialDraft={kind.createDraft(lists.data)} />
       ) : (
         <QueryStatus error={lists.error} onRetry={() => void lists.refetch()} />
       )}
-    </main>
+    </EntryPageLayout>
   );
 }

@@ -138,3 +138,19 @@
   padding-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
   background: var(--background);
 }
+
+a.button {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.button-danger {
+  background: var(--problem);
+  color: light-dark(#ffffff, #3b0b05);
+}
+
+.entry-actions {
+  display: flex;
+  justify-content: space-between;
+}
