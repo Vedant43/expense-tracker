@@ -5,6 +5,7 @@ import { PageHeader } from '../components/PageHeader.tsx';
 import { categoryIcon, subcategoryIcon } from '../entries/entryIcon.ts';
 import { ListItemSheet } from './ListItemSheet.tsx';
 import { ListTable } from './ListTable.tsx';
+import { MoveEntries } from './MoveEntries.tsx';
 import { WithLists } from './WithLists.tsx';
 
 /** One category with its subcategories. */
@@ -14,7 +15,9 @@ export function CategoryPage() {
     <WithLists>
       {({ categories }) => {
         const category = categories.find((candidate) => candidate.id === id);
-        return category ? <Subcategories category={category} /> : <p>There is nothing here.</p>;
+        if (!category) return <p>There is nothing here.</p>;
+        const sameKind = categories.filter(({ kind }) => kind === category.kind);
+        return <Subcategories category={category} sameKind={sameKind} />;
       }}
     </WithLists>
   );
@@ -22,7 +25,13 @@ export function CategoryPage() {
 
 type OpenSheet = 'category' | 'new' | { subcategoryId: string };
 
-function Subcategories({ category }: { category: Category }) {
+interface SubcategoriesProps {
+  category: Category;
+  /** Every category its entries could move to. */
+  sameKind: Category[];
+}
+
+function Subcategories({ category, sameKind }: SubcategoriesProps) {
   const [openSheet, setOpenSheet] = useState<OpenSheet>();
   const navigate = useNavigate();
   const close = () => setOpenSheet(undefined);
@@ -83,7 +92,9 @@ function Subcategories({ category }: { category: Category }) {
           icon={subcategoryIcon(open, category)}
           fields={fields}
           onClose={close}
-        />
+        >
+          <MoveEntries fromId={open.id} categories={sameKind} />
+        </ListItemSheet>
       )}
     </>
   );

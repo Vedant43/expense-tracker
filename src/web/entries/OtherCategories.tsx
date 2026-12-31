@@ -58,7 +58,7 @@ export function OtherCategories({
                   <div className="removable">
                     <SubcategorySelect
                       label={`Category ${index + 2}`}
-                      categories={lists.categories}
+                      categories={lists.categories.filter(({ kind }) => kind === 'expense')}
                       selectedId={part.subcategoryId}
                       onSelect={(subcategoryId) => changePart(index, { subcategoryId })}
                     />

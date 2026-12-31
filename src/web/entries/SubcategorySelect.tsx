@@ -7,7 +7,7 @@ interface SubcategorySelectProps {
   onSelect: (id: string) => void;
 }
 
-/** Every expense subcategory in one list. Archived ones appear only when chosen. */
+/** Every subcategory of these categories in one list. Archived ones appear only when chosen. */
 export function SubcategorySelect({
   label,
   categories,
@@ -24,19 +24,17 @@ export function SubcategorySelect({
       <option value="" disabled>
         Choose
       </option>
-      {categories
-        .filter(({ kind }) => kind === 'expense')
-        .map((category) => (
-          <optgroup key={category.id} label={category.name}>
-            {category.subcategories
-              .filter(({ id, archived }) => id === selectedId || !(archived || category.archived))
-              .map(({ id, name }) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-          </optgroup>
-        ))}
+      {categories.map((category) => (
+        <optgroup key={category.id} label={category.name}>
+          {category.subcategories
+            .filter(({ id, archived }) => id === selectedId || !(archived || category.archived))
+            .map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+        </optgroup>
+      ))}
     </select>
   );
 }

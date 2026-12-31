@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { SignedInEnv } from '../auth/routes.ts';
 import type { Database } from '../database/connection.ts';
 import { idSchema, readBody, readValue } from '../requestValues.ts';
+import { moveEntries } from './moveEntries.ts';
 import {
   deleteFromList,
   LIST_NAMES,
@@ -31,6 +32,7 @@ const categorySchema = accountSchema.extend({
 });
 const subcategorySchema = accountSchema.extend({ categoryId: z.uuid(), icon });
 const orderSchema = z.strictObject({ ids: z.array(z.uuid()).max(500) });
+const moveSchema = z.strictObject({ toId: z.uuid() });
 const archivedSchema = z.strictObject({ archived: z.boolean() });
 
 export function createListRoutes(database: Database) {
@@ -56,6 +58,12 @@ export function createListRoutes(database: Database) {
     const subcategory = readBody(subcategorySchema, await c.req.json());
     await saveSubcategory(database, c.get('user').id, subcategory);
     return c.body(null, 204);
+  });
+
+  routes.put('/subcategories/:id/entries', async (c) => {
+    const fromId = readValue(idSchema, c.req.param('id'));
+    const { toId } = readBody(moveSchema, await c.req.json());
+    return c.json(await moveEntries(database, c.get('user').id, fromId, toId));
   });
 
   routes.put('/:list/order', async (c) => {

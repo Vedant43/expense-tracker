@@ -68,3 +68,21 @@ it('keeps the icon when a category is renamed, and explains why it cannot be del
   await user.click(sheet().getByRole('button', { name: 'Delete' }));
   expect((await screen.findByRole('alert')).textContent).toMatch(/Archive it instead/);
 });
+
+it('moves the entries of a subcategory and then deletes it', async () => {
+  const me = signedInUser();
+  const petrol = await me.save({ ...me.coffee(), subcategoryId: me.idOf('expense:Petrol') });
+  const transport = (await getLists()).categories.find(({ name }) => name === 'Transport')!;
+  const user = renderApp(me, `/settings/category/${transport.id}`);
+  await user.click(await screen.findByRole('button', { name: 'Petrol' }));
+  const target = me.idOf('expense:Parking');
+  await user.selectOptions(sheet().getByLabelText('Move its entries to'), target);
+  await user.click(sheet().getByRole('button', { name: 'Move entries' }));
+  expect((await sheet().findByRole('status')).textContent).toBe('Moved: 1.');
+  await user.click(sheet().getByRole('button', { name: 'Delete' }));
+
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Petrol' })).toBeNull());
+  expect(await me.get(`/api/entries/expense/${petrol.id}`)).toMatchObject({
+    subcategoryId: target,
+  });
+});

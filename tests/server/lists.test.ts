@@ -65,3 +65,43 @@ it('keeps one category of each kind', async () => {
   expect(await put(`categories/${first!.id}/archived`, { archived: true })).toBe(204);
   expect(await remove(`categories/${last!.id}`)).toMatchObject({ code: 'NEEDED' });
 });
+
+it('moves entries to another subcategory, which then allows deleting the first', async () => {
+  const me = signedInUser();
+  const { categories } = await getLists();
+  const transport = categories.find(({ name }) => name === 'Transport')!;
+  const bus = { id: randomUUID(), categoryId: transport.id, name: 'Bus', icon: null };
+  await put('subcategories', bus);
+  const petrol = me.idOf('expense:Petrol');
+  const movies = me.idOf('expense:Movies');
+  const plain = await me.save({ ...me.coffee(), subcategoryId: bus.id });
+  const divided = await me.save({
+    ...me.coffee(),
+    amount: 300,
+    subcategoryId: petrol,
+    otherCategories: [
+      { subcategoryId: bus.id, amount: 100 },
+      { subcategoryId: movies, amount: 50 },
+    ],
+  });
+  expect(await remove(`subcategories/${bus.id}`)).toMatchObject({ code: 'IN_USE' });
+
+  const path = `/api/lists/subcategories/${bus.id}/entries`;
+  const otherKind = { toId: me.idOf('money_in:Salary') };
+  expect(await me.getProblem('PUT', path, otherKind)).toMatchObject({ field: 'toId' });
+  const moved = await me.request('PUT', path, { toId: petrol });
+  expect(await moved.json()).toEqual({ count: 2 });
+
+  expect(await me.get(`/api/entries/expense/${plain.id}`)).toMatchObject({
+    subcategoryId: petrol,
+    version: plain.version + 1,
+  });
+  // The two lines for Petrol became one.
+  expect(await me.get(`/api/entries/expense/${divided.id}`)).toMatchObject({
+    amount: 300,
+    subcategoryId: petrol,
+    otherCategories: [{ subcategoryId: movies, amount: 50 }],
+  });
+  const deleted = await me.request('DELETE', `/api/lists/subcategories/${bus.id}`);
+  expect(deleted.status).toBe(204);
+});

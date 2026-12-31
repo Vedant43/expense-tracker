@@ -343,3 +343,8 @@ export interface HomeSummary {
   entries: Entry[];
   costs: Costs;
 }
+
+/** How many entries were given to another subcategory. */
+export interface MovedEntries {
+  count: number;
+}
