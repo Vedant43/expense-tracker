@@ -109,6 +109,23 @@ export interface Person {
   archived: boolean;
 }
 
+/** The two directions are kept apart. They never cancel each other silently. */
+export interface PersonBalance extends Person {
+  owedToMe: number;
+  iOwe: number;
+}
+
+export interface OpenBill {
+  expense: ExpenseEntry;
+  /** Positive when they owe me, negative when I owe them. */
+  outstanding: number;
+}
+
+export interface PersonDetails extends PersonBalance {
+  /** Oldest first. */
+  openBills: OpenBill[];
+}
+
 /** Everything the forms offer. */
 export interface Lists {
   accounts: Account[];

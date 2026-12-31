@@ -2,8 +2,7 @@ import { balances, month as periodOf, report, spendingByDay } from '../../money/
 import type { HomeSummary } from '../../shared/api.ts';
 import { addMonths } from '../../shared/months.ts';
 import type { Transaction } from '../database/connection.ts';
-import { findEntries } from '../entries/queries.ts';
-import { toLedger } from './ledger.ts';
+import { loadLedger } from './ledger.ts';
 
 const TREND_MONTHS = 6;
 
@@ -12,9 +11,7 @@ export async function getHomeSummary(
   month: string,
   currentMonth: string,
 ): Promise<HomeSummary> {
-  // Totals are always calculated from every entry, so an edit corrects them all.
-  const { entries } = await findEntries(tx, {}, Number.MAX_SAFE_INTEGER - 1);
-  const ledger = toLedger(entries);
+  const { entries, ledger } = await loadLedger(tx);
   const { spending, moneyIn, netContributions, netCashFlow } = report(ledger, periodOf(month));
   const { owedToMe, iOwe } = balances(ledger).total;
 

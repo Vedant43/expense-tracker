@@ -8,6 +8,8 @@ import { RepeatEntryPage } from './entries/RepeatEntryPage.tsx';
 import { HistoryPage } from './history/HistoryPage.tsx';
 import { HomePage } from './home/HomePage.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
+import { PeoplePage } from './people/PeoplePage.tsx';
+import { PersonPage } from './people/PersonPage.tsx';
 import { SettingsPage } from './settings/SettingsPage.tsx';
 
 export function App() {
@@ -35,7 +37,8 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
           <Route path="history" element={<HistoryPage />} />
-          <Route path="people" element={<ComingSoonPage title="People" />} />
+          <Route path="people" element={<PeoplePage />} />
+          <Route path="people/:id" element={<PersonPage />} />
           <Route path="insights" element={<ComingSoonPage title="Insights" />} />
           <Route path="settings" element={<SettingsPage username={session.data.username} />} />
           <Route path="*" element={<Navigate to="/" replace />} />

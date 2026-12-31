@@ -1,8 +1,10 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { SignedInEnv } from '../auth/routes.ts';
-import type { Database } from '../database/connection.ts';
-import { RequestError } from '../errors.ts';
+import { runAsUser, type Database } from '../database/connection.ts';
+import { notFound, RequestError } from '../errors.ts';
+import { idSchema, readValue } from '../requestValues.ts';
+import { getPeopleWithBalances, getPersonDetails } from './balances.ts';
 import { savePerson } from './service.ts';
 
 const personSchema = z.strictObject({
@@ -16,6 +18,17 @@ const personSchema = z.strictObject({
 
 export function createPeopleRoutes(database: Database) {
   const routes = new Hono<SignedInEnv>();
+
+  routes.get('/', async (c) =>
+    c.json(await runAsUser(database, c.get('user').id, getPeopleWithBalances)),
+  );
+
+  routes.get('/:id', async (c) => {
+    const id = readValue(idSchema, c.req.param('id'));
+    const person = await runAsUser(database, c.get('user').id, (tx) => getPersonDetails(tx, id));
+    if (!person) throw notFound();
+    return c.json(person);
+  });
 
   routes.put('/', async (c) => {
     const result = personSchema.safeParse(await c.req.json());

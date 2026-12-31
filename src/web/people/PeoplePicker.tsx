@@ -1,5 +1,5 @@
 import type { Person } from '../../shared/api.ts';
-import { AddPerson } from './AddPerson.tsx';
+import { NamePerson } from './NamePerson.tsx';
 
 interface PeoplePickerProps {
   people: Person[];
@@ -26,7 +26,7 @@ export function PeoplePicker({ people, selectedIds, onChange, invalid }: PeopleP
           {name}
         </label>
       ))}
-      <AddPerson label="Someone new" onAdded={(id) => onChange([...selectedIds, id])} />
+      <NamePerson label="Someone new" onSaved={(id) => onChange([...selectedIds, id])} />
     </fieldset>
   );
 }

@@ -1,5 +1,13 @@
 import { emptyLedger, ME, type Bill, type Ledger } from '../../money/index.ts';
 import type { Entry, ExpenseEntry } from '../../shared/api.ts';
+import type { Transaction } from '../database/connection.ts';
+import { findEntries } from '../entries/queries.ts';
+
+/** Every entry, and the facts calculated from them. Totals always use everything. */
+export async function loadLedger(tx: Transaction): Promise<{ entries: Entry[]; ledger: Ledger }> {
+  const { entries } = await findEntries(tx, {}, Number.MAX_SAFE_INTEGER - 1);
+  return { entries, ledger: toLedger(entries) };
+}
 
 /** Turns saved entries into the facts the money rules work with. */
 export function toLedger(entries: Entry[]): Ledger {

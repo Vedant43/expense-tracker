@@ -10,6 +10,7 @@ import './styles/base.css';
 import './styles/forms.css';
 import './styles/entryForm.css';
 import './styles/split.css';
+import './styles/people.css';
 import './styles/layout.css';
 import './styles/overview.css';
 import './styles/history.css';

@@ -1,29 +1,32 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type KeyboardEvent } from 'react';
+import type { Person } from '../../shared/api.ts';
 import { callApi } from '../api/client.ts';
 
-interface AddPersonProps {
+interface NamePersonProps {
   /** Says what the button is for on this screen. */
   label: string;
-  onAdded?: (id: string) => void;
+  /** Given when renaming. Without it, a new person is added. */
+  person?: Pick<Person, 'id' | 'name'>;
+  onSaved?: (id: string) => void;
 }
 
 /** A button that opens into a name to fill in. It works inside another form. */
-export function AddPerson({ label, onAdded }: AddPersonProps) {
+export function NamePerson({ label, person, onSaved }: NamePersonProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [name, setName] = useState('');
+  const [name, setName] = useState(person?.name ?? '');
   const queryClient = useQueryClient();
 
-  const adding = useMutation({
+  const saving = useMutation({
     mutationFn: async () => {
-      const id = crypto.randomUUID();
+      const id = person?.id ?? crypto.randomUUID();
       await callApi('PUT', '/people', { id, name });
       return id;
     },
     onSuccess: async (id) => {
       await queryClient.invalidateQueries();
-      onAdded?.(id);
-      setName('');
+      onSaved?.(id);
+      if (!person) setName('');
       setIsOpen(false);
     },
   });
@@ -31,7 +34,7 @@ export function AddPerson({ label, onAdded }: AddPersonProps) {
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key !== 'Enter') return;
     event.preventDefault(); // Enter would save the whole expense instead.
-    adding.mutate();
+    saving.mutate();
   }
 
   if (!isOpen) {
@@ -56,14 +59,14 @@ export function AddPerson({ label, onAdded }: AddPersonProps) {
       <button
         type="button"
         className="text-button"
-        onClick={() => adding.mutate()}
-        disabled={adding.isPending}
+        onClick={() => saving.mutate()}
+        disabled={saving.isPending}
       >
-        Add
+        {person ? 'Save' : 'Add'}
       </button>
-      {adding.isError && (
+      {saving.isError && (
         <span className="problem" role="alert">
-          {adding.error.message}
+          {saving.error.message}
         </span>
       )}
     </span>

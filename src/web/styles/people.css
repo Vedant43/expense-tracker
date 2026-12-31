@@ -1,0 +1,75 @@
+/* Two columns, like the account book: what they owe me, and what I owe. */
+.owed-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 -1rem;
+  border-block: 1px solid var(--line);
+}
+
+.owed-totals div {
+  padding: 0.6rem 1rem;
+}
+
+.owed-totals div + div {
+  border-left: 1px solid var(--line);
+}
+
+.owed-totals dt {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.owed-totals dd {
+  width: fit-content;
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.owed-table {
+  width: calc(100% + 2rem);
+  margin-inline: -1rem;
+  border-collapse: collapse;
+}
+
+.owed-table thead th {
+  padding: 0.5rem 1rem 0.4rem;
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.owed-table thead th + th {
+  padding-left: 0;
+  text-align: right;
+}
+
+.owed-table tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.owed-table td {
+  width: 5.75rem;
+  padding: 0 1rem 0 0.6rem;
+  border-left: 1px solid var(--line);
+  font-weight: 600;
+  text-align: right;
+}
+
+.person-link {
+  display: grid;
+  align-content: center;
+  min-height: 3.5rem;
+  padding: 0.35rem 1rem;
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+}
+
+.overall {
+  margin: 0 0 0.75rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+}

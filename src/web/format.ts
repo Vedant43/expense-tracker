@@ -39,6 +39,11 @@ export function formatShortMonth(month: string): string {
   return formatDate(`${month}-01`, { month: 'short' });
 }
 
+/** "2026-01-31" becomes "31 Jan 2026". */
+export function formatShortDay(day: string): string {
+  return formatDate(day, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 /** "2026-01-31" becomes "Sat". */
 export function formatShortWeekday(day: string): string {
   return formatDate(day, { weekday: 'short' });
