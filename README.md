@@ -22,6 +22,26 @@ npm start
 
 Open http://localhost:3000. While changing the code, use `npm run dev` instead of the last two commands, and open the address Vite prints.
 
+## Backups
+
+`npm run backup` saves a copy of the database in `~/hisaab-backups` and deletes copies older than 30 days. Set `BACKUP_FOLDER` to keep them somewhere else. A folder on another disk, or one that syncs to the cloud, also protects you when this computer breaks.
+
+To make a copy every day at 21:00, run `crontab -e` and add this line with your own path:
+
+```
+0 21 * * * cd /path/to/expense-tracker && scripts/backup.sh >> "$HOME/hisaab-backup.log" 2>&1
+```
+
+It runs only while the computer is on. On WSL, Ubuntu must be running too.
+
+To restore, put a copy into a new database. Your current one is never touched:
+
+```
+npm run restore ~/hisaab-backups/<copy> hisaab_restored
+```
+
+This needs a database user who may create databases: `sudo -u postgres psql -c 'ALTER ROLE "<you>" CREATEDB'`. `npm run test:backup` checks saving and restoring on a temporary server.
+
 ## Run the checks
 
 ```
