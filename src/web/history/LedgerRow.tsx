@@ -1,16 +1,17 @@
 import { Link } from 'react-router';
-import type { Lists } from '../../shared/api.ts';
+import type { Costs, Lists } from '../../shared/api.ts';
 import { formatDay, formatNumber, formatShortMonth, formatShortWeekday } from '../format.ts';
 import { describeItem, type HistoryItem } from './describeItem.ts';
 
 interface LedgerRowProps {
   item: HistoryItem;
   lists: Lists;
+  costs: Costs;
   dateCell: { date: string; rowCount: number } | undefined;
 }
 
-export function LedgerRow({ item, lists, dateCell }: LedgerRowProps) {
-  const { title, detail, address, ...amounts } = describeItem(item, lists);
+export function LedgerRow({ item, lists, costs, dateCell }: LedgerRowProps) {
+  const { title, detail, address, ...amounts } = describeItem(item, lists, costs);
   return (
     <tr>
       {dateCell && <DateCell {...dateCell} />}

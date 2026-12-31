@@ -7,11 +7,13 @@ import { entryIcon } from './entryIcon.ts';
 interface EntryRowProps {
   entry: Entry;
   lists: Lists;
+  /** What an expense really cost me. */
+  cost: number | undefined;
 }
 
 /** One line of a page: tap it to edit, or tap Again to repeat it. */
-export function EntryRow({ entry, lists }: EntryRowProps) {
-  const { title, detail, amount } = describeEntry(entry, lists);
+export function EntryRow({ entry, lists, cost }: EntryRowProps) {
+  const { title, detail, amount } = describeEntry(entry, lists, cost);
   const address = `/entries/${entry.type}/${entry.id}`;
   return (
     <li className="entry-row">

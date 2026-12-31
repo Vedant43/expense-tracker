@@ -1,5 +1,5 @@
 import type { History, Lists } from '../../shared/api.ts';
-import type { HistoryItem } from './describeItem.ts';
+import { listItems, type HistoryItem } from './describeItem.ts';
 import { LedgerRow } from './LedgerRow.tsx';
 
 interface AccountBookProps {
@@ -9,9 +9,7 @@ interface AccountBookProps {
 
 /** Everything by day, with money out and money in in their own columns. */
 export function AccountBook({ history, lists }: AccountBookProps) {
-  const items = [...history.entries, ...history.payments].sort((first, second) =>
-    second.happenedAt.localeCompare(first.happenedAt),
-  );
+  const items = listItems(history);
   if (items.length === 0) return <p className="muted">No entries found.</p>;
 
   return (
@@ -32,6 +30,7 @@ export function AccountBook({ history, lists }: AccountBookProps) {
                 key={item.id}
                 item={item}
                 lists={lists}
+                costs={history.costs}
                 // The date is written once, beside the first line of its day.
                 dateCell={index === 0 ? { date, rowCount: dayItems.length } : undefined}
               />

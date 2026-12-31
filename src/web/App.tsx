@@ -11,6 +11,7 @@ import { AppLayout } from './layout/AppLayout.tsx';
 import { PaymentPage } from './people/PaymentPage.tsx';
 import { PeoplePage } from './people/PeoplePage.tsx';
 import { PersonPage } from './people/PersonPage.tsx';
+import { RefundPage } from './refunds/RefundPage.tsx';
 import { SettingsPage } from './settings/SettingsPage.tsx';
 
 export function App() {
@@ -35,6 +36,7 @@ export function App() {
         <Route path="new/:type" element={<NewEntryPage />} />
         <Route path="entries/:type/:id" element={<EditEntryPage />} />
         <Route path="entries/:type/:id/repeat" element={<RepeatEntryPage />} />
+        <Route path="entries/:type/:id/refund" element={<RefundPage />} />
         <Route path="people/:id/pay" element={<PaymentPage />} />
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />

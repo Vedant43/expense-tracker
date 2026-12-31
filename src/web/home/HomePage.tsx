@@ -65,6 +65,7 @@ function MonthOverview({ summary, lists }: { summary: HomeSummary; lists: Lists 
         date={date}
         spending={days.find((day) => day.date === date)?.spending ?? 0}
         entries={entries.filter((entry) => entry.happenedAt.startsWith(date))}
+        costs={summary.costs}
         lists={lists}
       />
       <UsualExpenses lists={lists} />

@@ -9,19 +9,25 @@ export interface EntryDescription {
   amount: string;
 }
 
-/** Says in words what kind of entry it is, so colour is never needed to tell. */
-export function describeEntry(entry: Entry, lists: Lists): EntryDescription {
+/**
+ * Says in words what kind of entry it is, so colour is never needed to tell.
+ * `cost` is what an expense really cost me, once refunds and forgiven debts count.
+ */
+export function describeEntry(entry: Entry, lists: Lists, cost?: number): EntryDescription {
   switch (entry.type) {
     case 'expense': {
       const subcategory = findSubcategoryName(lists, entry.subcategoryId);
+      const share = getMyShare(entry);
+      const isChanged = cost !== undefined && cost !== share;
       return {
         title: entry.description || subcategory,
         detail: joinParts(
+          isChanged ? `Was ${formatRupees(share)}` : '',
           entry.description && subcategory,
           entry.place,
           ...describePayment(entry, lists),
         ),
-        amount: formatRupees(getMyShare(entry)),
+        amount: formatRupees(cost ?? share),
       };
     }
     case 'treat': {
