@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/server/app.ts';
 import { RateLimiter } from '../../src/server/auth/rateLimiter.ts';
 import { createUser, resetPassword } from '../../src/server/auth/users.ts';
+import { getClientAddress } from '../../src/server/clientAddress.ts';
 import type { Database } from '../../src/server/database/connection.ts';
 import { migrate } from '../../src/server/database/migrate.ts';
 import { TestClient } from '../support/testClient.ts';
@@ -20,6 +21,32 @@ beforeAll(async () => {
 afterAll(() => database.close());
 
 describe('signing in', () => {
+  it('limits each visitor behind the proxy even when they change earlier forwarded addresses', async () => {
+    const proxy = '127.0.0.1';
+    const behindProxy = createApp({
+      database,
+      getClientAddress: (c) => getClientAddress(c, proxy),
+    });
+    const signIn = (remoteAddress: string, forwarded: string) =>
+      behindProxy.request(
+        '/api/sign-in',
+        {
+          method: 'POST',
+          headers: { 'X-Hisaab': '1', 'X-Forwarded-For': forwarded },
+          body: JSON.stringify({ username: 'vedant', password: 'wrong' }),
+        },
+        { incoming: { socket: { remoteAddress } } },
+      );
+
+    for (let attempt = 1; attempt <= 10; attempt++) {
+      const response = await signIn(proxy, `192.0.2.${attempt}, 203.0.113.1`);
+      expect(response.status).toBe(401);
+    }
+    expect((await signIn(proxy, '203.0.113.1')).status).toBe(429);
+    expect((await signIn(proxy, '2001:db8::1')).status).toBe(401);
+    expect((await signIn('203.0.113.1', '203.0.113.2')).status).toBe(429);
+  });
+
   it('sets a cookie that scripts cannot read', async () => {
     const client = new TestClient(app);
     const response = await client.signIn(' VEDANT ', PASSWORD);

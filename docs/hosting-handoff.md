@@ -25,22 +25,21 @@ Not decided: the provider, the domain name, and where copies of the backup go ou
 | --------------- | ------------------------------ | ------------------------------------------------------ |
 | `HOST`          | `127.0.0.1`                    | Keep it. Only the HTTPS proxy should reach the app.    |
 | `PORT`          | `3000`                         | Any free port                                          |
+| `TRUSTED_PROXY` | not set                        | `127.0.0.1` for a single local proxy                   |
 | `DATABASE_URL`  | `hisaab` over the local socket | Not needed when PostgreSQL is on the same server       |
 | `ALLOW_HTTP`    | not set                        | **Never set it.** It lets the session cookie use HTTP. |
 | `BACKUP_FOLDER` | `~/hisaab-backups`             | Your choice                                            |
 
 `npm start` also reads a `.env` file when there is one. The backup scripts do not.
 
-## Fix this before going online
+## Sign-in limit behind a proxy
 
-**The sign-in limit does not work properly behind a proxy.** `main.ts` takes the visitor's address from the connection. Behind a proxy on the same server, that is always `127.0.0.1`. The limit is 10 attempts in 15 minutes for each address and name together, so a stranger who guesses the owner's name could keep the owner from signing in.
-
-Read the address that the proxy reports, but only when the connection comes from that proxy. Anyone can send a false `X-Forwarded-For` header. `createApp` already accepts `getClientAddress`, so the change belongs in `main.ts`. Add a test.
+The limit is 10 attempts in 15 minutes for each address and name together. Set `TRUSTED_PROXY` only when the proxy sets or appends the visitor's address in `X-Forwarded-For`. The app uses the last valid address from that peer and the connection address for direct requests. Point Caddy at `127.0.0.1:3000` to match the setting above.
 
 ## Steps
 
 1. Agree on the provider, the domain and where outside copies of the backup go.
-2. Fix the sign-in limit, as above.
+2. Set `TRUSTED_PROXY` in the service environment as described above.
 3. Prepare the server: its own user without administrator rights, Node 24 or newer, PostgreSQL 15 or newer, automatic security updates, and a firewall that opens only SSH, 80 and 443. PostgreSQL must not be reachable from the internet.
 4. Create the database as in the README. The role needs `CREATEROLE`, because migration 002 creates the role `hisaab_app`.
 5. Install and build. `vite build` needs the development packages (`npm ci`), while running needs only `npm ci --omit=dev`. On a server with little memory, build elsewhere and copy `dist/`.

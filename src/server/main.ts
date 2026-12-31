@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
-import { getConnInfo } from '@hono/node-server/conninfo';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { createApp } from './app.ts';
+import { getClientAddress } from './clientAddress.ts';
 import { connectToDatabase } from './database/connection.ts';
 import { migrate } from './database/migrate.ts';
 
@@ -18,7 +18,7 @@ await migrate(database);
 
 const app = createApp({
   database,
-  getClientAddress: (c) => getConnInfo(c).remote.address ?? '',
+  getClientAddress: (c) => getClientAddress(c, process.env.TRUSTED_PROXY),
 });
 
 // Any address that is not a file opens the app, which decides what to show.
