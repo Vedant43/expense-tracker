@@ -15,6 +15,7 @@ export interface Database {
 
 const LOCAL_DATABASE: pg.PoolConfig = { host: '/var/run/postgresql', database: 'hisaab' };
 const DUPLICATE_KEY = '23505';
+const STILL_IN_USE = '23503';
 
 // PostgreSQL sends bigint as text because it can exceed what JavaScript holds
 // exactly. Our amounts are capped far below that, so numbers are safe.
@@ -75,6 +76,11 @@ export function runAsUser<Result>(
   });
 }
 
-export function isDuplicateKeyError(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === DUPLICATE_KEY;
+export const isDuplicateKeyError = (error: unknown) => hasCode(error, DUPLICATE_KEY);
+
+/** Something else still refers to the deleted row. */
+export const isStillInUseError = (error: unknown) => hasCode(error, STILL_IN_USE);
+
+function hasCode(error: unknown, code: string): boolean {
+  return error instanceof Error && 'code' in error && error.code === code;
 }

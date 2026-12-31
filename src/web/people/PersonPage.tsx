@@ -7,6 +7,7 @@ import { useLists } from '../lists/useLists.ts';
 import { CloseDebts } from './CloseDebts.tsx';
 import { NamePerson } from './NamePerson.tsx';
 import { OpenItems } from './OpenItems.tsx';
+import { PersonActions } from './PersonActions.tsx';
 import { Settled } from './Settled.tsx';
 import { usePerson } from './usePeople.ts';
 
@@ -36,6 +37,7 @@ export function PersonPage() {
         </>
       )}
       <Settled person={person.data} lists={lists.data} />
+      <PersonActions person={person.data} />
     </>
   );
 }

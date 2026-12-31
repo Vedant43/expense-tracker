@@ -5,7 +5,7 @@ import { runAsUser, type Database } from '../database/connection.ts';
 import { notFound } from '../errors.ts';
 import { idSchema, readBody, readValue } from '../requestValues.ts';
 import { getPeopleWithBalances, getPersonDetails } from './balances.ts';
-import { savePerson } from './service.ts';
+import { deletePerson, savePerson, setPersonArchived } from './service.ts';
 
 const personSchema = z.strictObject({
   id: z.uuid(),
@@ -15,6 +15,8 @@ const personSchema = z.strictObject({
     .min(1, 'Enter a name.')
     .max(60, 'Keep the name to 60 characters or fewer.'),
 });
+
+const archivedSchema = z.strictObject({ archived: z.boolean() });
 
 export function createPeopleRoutes(database: Database) {
   const routes = new Hono<SignedInEnv>();
@@ -33,6 +35,19 @@ export function createPeopleRoutes(database: Database) {
   routes.put('/', async (c) => {
     const person = readBody(personSchema, await c.req.json());
     await savePerson(database, c.get('user').id, person);
+    return c.body(null, 204);
+  });
+
+  routes.put('/:id/archived', async (c) => {
+    const id = readValue(idSchema, c.req.param('id'));
+    const { archived } = readBody(archivedSchema, await c.req.json());
+    await setPersonArchived(database, c.get('user').id, id, archived);
+    return c.body(null, 204);
+  });
+
+  routes.delete('/:id', async (c) => {
+    const id = readValue(idSchema, c.req.param('id'));
+    await deletePerson(database, c.get('user').id, id);
     return c.body(null, 204);
   });
 

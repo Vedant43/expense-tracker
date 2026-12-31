@@ -12,14 +12,11 @@ import { getPeople } from './service.ts';
 
 const SETTLED: Balance = { owedToMe: 0, iOwe: 0 };
 
-/** Archived people are left out once nothing is owed. */
 export async function getPeopleWithBalances(tx: Transaction): Promise<PersonBalance[]> {
   const people = await getPeople(tx);
   const { ledger } = await loadLedger(tx);
   const { byPerson } = balances(ledger);
-  return people
-    .map((person) => ({ ...person, ...(byPerson.get(person.id) ?? SETTLED) }))
-    .filter(({ archived, owedToMe, iOwe }) => !archived || owedToMe > 0 || iOwe > 0);
+  return people.map((person) => ({ ...person, ...(byPerson.get(person.id) ?? SETTLED) }));
 }
 
 export async function getPersonDetails(

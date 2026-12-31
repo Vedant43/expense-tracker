@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { beforeAll, expect, it } from 'vitest';
 import { renderApp } from '../support/renderApp.tsx';
 import { useSignedInUser } from '../support/signedInApp.ts';
@@ -59,4 +59,31 @@ it('adds and renames a person', async () => {
   await user.type(screen.getByLabelText('Name'), 'Zoya{Enter}');
   expect(await screen.findByRole('heading', { name: 'Zoya' })).toBeDefined();
   expect(screen.getByText('You are settled.')).toBeDefined();
+});
+
+it('archives and restores somebody, and deletes only somebody unused', async () => {
+  const me = signedInUser();
+  const unused = await me.addPerson('Unused');
+  const user = renderApp(me, `/people/${unused}`);
+  await user.click(await screen.findByRole('button', { name: 'Archive' }));
+  await user.click(await screen.findByRole('button', { name: 'Restore' }));
+  await screen.findByRole('button', { name: 'Archive' });
+  await user.click(screen.getByRole('button', { name: 'Delete' }));
+  await user.click(screen.getByRole('button', { name: 'Delete person' }));
+  await screen.findByRole('link', { name: 'Aman' });
+  await waitFor(() => expect(screen.queryByRole('link', { name: 'Unused' })).toBeNull());
+
+  await user.click(screen.getByRole('link', { name: 'Aman' }));
+  await user.click(await screen.findByRole('button', { name: 'Delete' }));
+  await user.click(screen.getByRole('button', { name: 'Delete person' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('Archive them instead');
+});
+
+it('does not offer archived people on a new expense', async () => {
+  const me = signedInUser();
+  const old = await me.addPerson('Old friend');
+  await me.request('PUT', `/api/people/${old}/archived`, { archived: true });
+  renderApp(me, '/new/expense');
+  await screen.findByLabelText('Aman');
+  expect(screen.queryByLabelText('Old friend')).toBeNull();
 });

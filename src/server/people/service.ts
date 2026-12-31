@@ -1,5 +1,10 @@
 import type { Person } from '../../shared/api.ts';
-import { runAsUser, type Database, type Transaction } from '../database/connection.ts';
+import {
+  isStillInUseError,
+  runAsUser,
+  type Database,
+  type Transaction,
+} from '../database/connection.ts';
 import { RequestError } from '../errors.ts';
 
 export function getPeople(tx: Transaction): Promise<Person[]> {
@@ -27,4 +32,27 @@ export async function savePerson(
       [userId, id, name],
     );
   });
+}
+
+/** Archived people keep their history, but are not offered on new entries. */
+export async function setPersonArchived(
+  database: Database,
+  userId: string,
+  id: string,
+  archived: boolean,
+): Promise<void> {
+  await runAsUser(database, userId, (tx) =>
+    tx.query('UPDATE people SET archived = $2 WHERE id = $1', [id, archived]),
+  );
+}
+
+/** The database itself refuses to delete somebody who is on a saved entry. */
+export async function deletePerson(database: Database, userId: string, id: string): Promise<void> {
+  try {
+    await runAsUser(database, userId, (tx) => tx.query('DELETE FROM people WHERE id = $1', [id]));
+  } catch (error) {
+    if (!isStillInUseError(error)) throw error;
+    const message = 'This person is on saved entries. Archive them instead.';
+    throw new RequestError(409, 'IN_USE', message);
+  }
 }
