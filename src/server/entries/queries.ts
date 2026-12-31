@@ -94,6 +94,8 @@ const FIND_ENTRIES_SQL = `
      AND ($4::text IS NULL OR position(lower($4) IN lower(
            concat_ws(' ', e.description, e.place, e.notes, e.received_from, c.name, s.name,
                           e.more_words))) > 0)
+     AND ($6::text IS NULL OR lower(e.place) = lower($6))
+     AND ($7::text IS NULL OR e.more_details::jsonb -> 'tags' ? $7)
    ORDER BY e.happened_at DESC, e.id
    LIMIT $5`;
 
@@ -125,6 +127,8 @@ export interface EntryFilter {
   /** "YYYY-MM" */
   month?: string;
   text?: string;
+  place?: string;
+  tag?: string;
 }
 
 const DEFAULT_LIMIT = 200;
@@ -141,6 +145,8 @@ export async function findEntries(
     filter.month ? `${filter.month}-01` : null,
     filter.text ?? null,
     limit + 1, // One extra row shows whether there are more.
+    filter.place ?? null,
+    filter.tag ?? null,
   ]);
   return { entries: rows.slice(0, limit).map(toEntry), hasMore: rows.length > limit };
 }

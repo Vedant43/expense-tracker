@@ -26,7 +26,8 @@ export async function getHistory(
   const isShown = ({ happenedAt }: { happenedAt: string }) =>
     happenedAt >= oldestShown && happenedAt.startsWith(filter.month ?? '');
 
-  const showsPayments = !type || type === 'payment';
+  // A repayment has no place or tag of its own.
+  const showsPayments = (!type || type === 'payment') && !filter.place && !filter.tag;
   const showsRefunds = !type || type === 'expense';
   return {
     ...list,
@@ -55,7 +56,7 @@ async function findPayments(
 function findRefundsWithExpense(
   refunds: Omit<History['refunds'][number], 'expense'>[],
   entries: Entry[],
-  { text = '' }: TextAndMonth,
+  { text = '', place, tag }: TextAndMonth,
 ): History['refunds'] {
   const expenses = new Map(
     entries
@@ -65,6 +66,8 @@ function findRefundsWithExpense(
   return refunds.flatMap((refund) => {
     const expense = expenses.get(refund.billId);
     if (!expense || !contains(`${expense.description} ${expense.place}`, text)) return [];
+    if (place && expense.place.toLowerCase() !== place.toLowerCase()) return [];
+    if (tag && !expense.tags.includes(tag)) return [];
     return [{ ...refund, expense }];
   });
 }

@@ -72,3 +72,19 @@ it('lists repayments without counting them as money in', async () => {
   await user.click(screen.getByLabelText('Expenses'));
   expect(await screen.findByText('No entries found.')).toBeTruthy();
 });
+
+it('filters every month by place and by tag', async () => {
+  const me = signedInUser();
+  const chimney = { place: 'Copper Chimney' };
+  await me.save(me.coffee({ description: 'Birthday', ...chimney, tags: ['Family'] }));
+  await me.save(
+    me.coffee({ description: 'Old dinner', ...chimney, happenedAt: '2025-06-05T20:00:00' }),
+  );
+
+  const user = renderApp(me, '/history?month=2026-01');
+  await user.selectOptions(await screen.findByLabelText('Place'), 'Copper Chimney');
+  await waitFor(() => expect(shownTitles()).toEqual(['Birthday', 'Old dinner']));
+  await user.selectOptions(screen.getByLabelText('Tag'), 'Family');
+  await waitFor(() => expect(shownTitles()).toEqual(['Birthday']));
+  expect(window.location.search).toContain('place=Copper+Chimney');
+});

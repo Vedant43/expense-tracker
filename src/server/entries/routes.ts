@@ -23,11 +23,13 @@ export function createEntryRoutes(database: Database) {
   const routes = new Hono<SignedInEnv & LocalTimeEnv>();
 
   routes.get('/', async (c) => {
-    const { month, type, text } = c.req.query();
+    const { month, type, text, place, tag } = c.req.query();
     const filter: HistoryFilter = {};
     if (month) filter.month = readValue(monthSchema, month);
     if (type) filter.type = readValue(historyTypeSchema, type);
     if (text?.trim()) filter.text = text.trim().slice(0, MAX_SEARCH_LENGTH);
+    if (place) filter.place = place;
+    if (tag) filter.tag = tag;
 
     const userId = c.get('user').id;
     return c.json(await runAsUser(database, userId, (tx) => getHistory(tx, filter)));

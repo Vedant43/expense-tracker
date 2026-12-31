@@ -8,11 +8,19 @@ export interface HistoryFilter {
   type: string;
   /** Searches every month when it is not empty. */
   text: string;
+  /** So do these. */
+  place: string;
+  tag: string;
 }
 
-export function useHistory({ month, type, text }: HistoryFilter) {
-  const query = new URLSearchParams(text ? { text } : { month });
-  if (type) query.set('type', type);
+export const coversEveryMonth = ({ text, place, tag }: Omit<HistoryFilter, 'month' | 'type'>) =>
+  text !== '' || place !== '' || tag !== '';
+
+export function useHistory({ month, ...filter }: HistoryFilter) {
+  const query = new URLSearchParams(coversEveryMonth(filter) ? {} : { month });
+  for (const [name, value] of Object.entries(filter)) {
+    if (value) query.set(name, value);
+  }
 
   return useQuery({
     queryKey: ['history', query.toString()],
