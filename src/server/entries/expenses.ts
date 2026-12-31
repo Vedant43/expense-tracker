@@ -8,11 +8,11 @@ export async function insertExpense(
   userId: string,
   entry: ExpenseEntry,
 ): Promise<void> {
-  const { id, happenedAt, amount, description, place, notes, subcategoryId } = entry;
+  const { id, happenedAt, amount, description, place, notes, subcategoryId, loanId } = entry;
   await tx.query(
-    `INSERT INTO bills (user_id, id, happened_at, total, description, place, notes)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-    [userId, id, happenedAt, amount, description, place, notes],
+    `INSERT INTO bills (user_id, id, happened_at, total, description, place, notes, loan_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [userId, id, happenedAt, amount, description, place, notes, loanId],
   );
   await tx.query(
     `INSERT INTO bill_lines (user_id, id, bill_id, position, subcategory_id, amount)
@@ -27,13 +27,13 @@ export async function updateExpense(
   userId: string,
   entry: ExpenseEntry,
 ): Promise<void> {
-  const { id, happenedAt, amount, description, place, notes, subcategoryId } = entry;
+  const { id, happenedAt, amount, description, place, notes, subcategoryId, loanId } = entry;
   await tx.query(
     `UPDATE bills
-        SET happened_at = $2, total = $3, description = $4, place = $5, notes = $6,
+        SET happened_at = $2, total = $3, description = $4, place = $5, notes = $6, loan_id = $7,
             version = version + 1
       WHERE id = $1`,
-    [id, happenedAt, amount, description, place, notes],
+    [id, happenedAt, amount, description, place, notes, loanId],
   );
   await tx.query(
     `UPDATE bill_lines

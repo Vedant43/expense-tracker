@@ -1,6 +1,7 @@
 import type { Account, Category, Lists } from '../../shared/api.ts';
 import type { Transaction } from '../database/connection.ts';
 import { findEntries } from '../entries/queries.ts';
+import { findLoans } from '../loans/queries.ts';
 import { getPeople } from '../people/service.ts';
 import { findUsuals } from './usuals.ts';
 
@@ -14,6 +15,7 @@ export async function getLists(tx: Transaction): Promise<Lists> {
     accounts: await getAccounts(tx),
     categories: await getCategories(tx),
     people: await getPeople(tx),
+    loans: await findLoans(tx),
     usuals: findUsuals(recentExpenses.entries),
     suggestions: {
       descriptions: await getSuggestions(

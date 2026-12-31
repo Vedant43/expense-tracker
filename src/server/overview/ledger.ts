@@ -5,6 +5,7 @@ import {
   sum,
   type Bill,
   type Ledger,
+  type Loan as MoneyLoan,
   type Refund as MoneyRefund,
   type SavingsMove,
 } from '../../money/index.ts';
@@ -12,12 +13,14 @@ import type {
   Costs,
   Entry,
   ExpenseEntry,
+  Loan,
   Refund,
   SavingsEntry,
   Settlement,
 } from '../../shared/api.ts';
 import type { Transaction } from '../database/connection.ts';
 import { findEntries } from '../entries/queries.ts';
+import { findLoans } from '../loans/queries.ts';
 import { findRefunds } from '../refunds/queries.ts';
 import { findSettlements } from '../settlements/queries.ts';
 
@@ -34,6 +37,7 @@ export async function loadLedger(tx: Transaction): Promise<LoadedLedger> {
   const settlements = await findSettlements(tx);
   const ledger = toLedger(entries);
   for (const settlement of settlements) addSettlement(ledger, settlement);
+  ledger.loans.push(...(await findLoans(tx)).map(toMoneyLoan));
   const refunds = await findRefunds(tx);
   ledger.refunds.push(...refunds.map(toMoneyRefund));
   return { entries, settlements, refunds, ledger };
@@ -94,7 +98,7 @@ function toSavingsMove(entry: SavingsEntry, date: string): SavingsMove {
 }
 
 function toBill(entry: ExpenseEntry, date: string): Bill {
-  const { id, amount, accountId, subcategoryId, companions } = entry;
+  const { id, amount, accountId, subcategoryId, companions, loanId } = entry;
   const parts = entry.split ?? [{ person: ME, share: amount, paid: amount }];
   return {
     id,
@@ -108,6 +112,16 @@ function toBill(entry: ExpenseEntry, date: string): Bill {
         person === ME && accountId ? { person, amount: paid, accountId } : { person, amount: paid },
       ),
     companions,
+    ...(loanId && { loanId }),
+  };
+}
+
+function toMoneyLoan(loan: Loan): MoneyLoan {
+  const { id, name, referenceValue, totalInstallments, installmentsPaidBefore } = loan;
+  return {
+    ...{ id, name, installmentsPaidBefore },
+    ...(referenceValue && { referenceValue }),
+    ...(totalInstallments && { totalInstallments }),
   };
 }
 

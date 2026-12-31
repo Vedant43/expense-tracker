@@ -47,6 +47,7 @@ const expenseSchema = z.strictObject({
     .max(MAX_PEOPLE)
     .transform((ids) => [...new Set(ids)].sort()),
   split: z.array(splitPartSchema).min(2, 'Choose who was there.').max(MAX_PEOPLE).nullable(),
+  loanId: choice('Choose a loan.').nullable(),
 });
 
 const treatSchema = z.strictObject({

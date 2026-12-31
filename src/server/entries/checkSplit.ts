@@ -17,7 +17,10 @@ export function checkSplit(entry: ExpenseEntry): void {
     if (me?.paid === 0 && accountId) refuse('You paid nothing, so leave out the account.');
   }
 
-  const [problem] = checkLedger(toLedger([entry]), entry.happenedAt.slice(0, 10));
+  const [problem] = checkLedger(
+    toLedger([{ ...entry, loanId: null }]),
+    entry.happenedAt.slice(0, 10),
+  );
   if (problem) {
     refuse(problem.message, problem.code === 'ACCOUNT_REQUIRED' ? 'accountId' : 'split');
   }

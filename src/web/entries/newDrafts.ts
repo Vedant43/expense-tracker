@@ -28,6 +28,7 @@ export function newExpenseDraft(lists: Lists): Draft<ExpenseEntry> {
     notes: '',
     companions: [],
     split: null,
+    loanId: null,
   };
 }
 

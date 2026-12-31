@@ -4,7 +4,7 @@ import { ME } from '../../money/index.ts';
 import { RequestError } from '../errors.ts';
 
 /**
- * Checks that the chosen accounts, people and subcategory still exist. Archived ones are
+ * Checks that the chosen accounts, people, loan and subcategory still exist. Archived ones are
  * accepted only when the saved entry already uses them.
  */
 export async function checkChoices(
@@ -16,6 +16,9 @@ export async function checkChoices(
     await checkAccount(tx, 'accountId', entry.accountId, savedEntry);
   }
   await checkPeople(tx, entry, savedEntry);
+  if (entry.type === 'expense' && entry.loanId) {
+    await checkLoan(tx, entry.loanId, savedEntry);
+  }
   if ('toAccountId' in entry && entry.toAccountId) {
     await checkAccount(tx, 'toAccountId', entry.toAccountId, savedEntry);
   }
@@ -67,6 +70,19 @@ async function checkAccount(
   );
   if (!account || (account.archived && !alreadyUses(savedEntry, accountId))) {
     throw new RequestError(400, 'BAD_ACCOUNT', 'This account is no longer available.', field);
+  }
+}
+
+async function checkLoan(
+  tx: Transaction,
+  loanId: string,
+  savedEntry: Entry | undefined,
+): Promise<void> {
+  const [loan] = await tx.query<{ archived: boolean }>('SELECT archived FROM loans WHERE id = $1', [
+    loanId,
+  ]);
+  if (!loan || (loan.archived && !alreadyUses(savedEntry, loanId))) {
+    throw new RequestError(400, 'BAD_LOAN', 'This loan is no longer available.', 'loanId');
   }
 }
 

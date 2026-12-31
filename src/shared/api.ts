@@ -62,6 +62,8 @@ export interface ExpenseEntry extends EntryBase {
   companions: string[];
   /** Set when somebody paid for somebody else. Shares and payments add up to the amount. */
   split: SplitPart[] | null;
+  /** Set when this expense is an installment of a loan. */
+  loanId: string | null;
 }
 
 /** Somebody treated me. It costs me nothing, but still counts as a visit. */
@@ -237,10 +239,28 @@ export interface PersonDetails extends PersonBalance {
 }
 
 /** Everything the forms offer. */
+export interface Loan {
+  id: string;
+  name: string;
+  /** What the thing cost. For information only, and never counted as spending. */
+  referenceValue: number | null;
+  totalInstallments: number | null;
+  /** Paid before using this app. Counts for progress, not for spending. */
+  installmentsPaidBefore: number;
+  archived: boolean;
+}
+
+export interface LoanProgress extends Loan {
+  /** Includes the ones paid before using this app. */
+  installmentsPaid: number;
+  spentSoFar: number;
+}
+
 export interface Lists {
   accounts: Account[];
   categories: Category[];
   people: Person[];
+  loans: Loan[];
   /** The expenses entered most often, ready to repeat. */
   usuals: ExpenseEntry[];
   /** Texts used before, most recent first. */
