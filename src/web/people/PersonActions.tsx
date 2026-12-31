@@ -32,7 +32,7 @@ export function PersonActions({ person }: { person: Person }) {
           {archived ? 'Restore' : 'Archive'}
         </button>
         <button className="button button-quiet" onClick={() => setIsDeleting(true)}>
-          Delete
+          Delete person
         </button>
       </div>
       {isDeleting && <DeletePerson person={person} onClose={() => setIsDeleting(false)} />}
@@ -65,7 +65,7 @@ function DeletePerson({ person, onClose }: { person: Person; onClose: () => void
         onClick={() => deleting.mutate()}
         disabled={deleting.isPending}
       >
-        Delete person
+        Yes, delete
       </button>
     </Sheet>
   );

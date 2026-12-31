@@ -114,7 +114,7 @@ function DeleteSettlement({ settlement, description, onClose }: DeleteSettlement
         onClick={() => deleting.mutate()}
         disabled={deleting.isPending}
       >
-        Delete
+        Delete this record
       </button>
     </Sheet>
   );

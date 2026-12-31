@@ -50,7 +50,7 @@ it('records a payment for the oldest bills first, and can delete it', async () =
   expect(screen.queryByText('Dinner')).toBeNull();
 
   await user.click(paid);
-  await user.click(screen.getByRole('button', { name: 'Delete' }));
+  await user.click(screen.getByRole('button', { name: 'Delete this record' }));
   expect(await screen.findByText('Dinner')).toBeDefined();
   expect(await getRahul()).toMatchObject({ owedToMe: 650, settlements: [] });
 });

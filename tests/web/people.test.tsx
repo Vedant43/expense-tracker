@@ -68,14 +68,14 @@ it('archives and restores somebody, and deletes only somebody unused', async () 
   await user.click(await screen.findByRole('button', { name: 'Archive' }));
   await user.click(await screen.findByRole('button', { name: 'Restore' }));
   await screen.findByRole('button', { name: 'Archive' });
-  await user.click(screen.getByRole('button', { name: 'Delete' }));
   await user.click(screen.getByRole('button', { name: 'Delete person' }));
+  await user.click(screen.getByRole('button', { name: 'Yes, delete' }));
   await screen.findByRole('link', { name: 'Aman' });
   await waitFor(() => expect(screen.queryByRole('link', { name: 'Unused' })).toBeNull());
 
   await user.click(screen.getByRole('link', { name: 'Aman' }));
-  await user.click(await screen.findByRole('button', { name: 'Delete' }));
-  await user.click(screen.getByRole('button', { name: 'Delete person' }));
+  await user.click(await screen.findByRole('button', { name: 'Delete person' }));
+  await user.click(screen.getByRole('button', { name: 'Yes, delete' }));
   expect((await screen.findByRole('alert')).textContent).toContain('Archive them instead');
 });
 
