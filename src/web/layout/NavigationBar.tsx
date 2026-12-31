@@ -4,14 +4,14 @@ import { Icon, type IconName } from '../components/Icon.tsx';
 export function NavigationBar({ onAdd }: { onAdd: () => void }) {
   return (
     <nav className="navigation" aria-label="Main">
-      <NavigationLink to="/" icon="home" label="Home" />
-      <NavigationLink to="/history" icon="history" label="History" />
+      <NavigationLink to="/" icon="house" label="Home" />
+      <NavigationLink to="/history" icon="book" label="History" />
       <button className="navigation-item navigation-add" onClick={onAdd} aria-haspopup="dialog">
         <Icon name="add" />
         Add
       </button>
       <NavigationLink to="/people" icon="people" label="People" />
-      <NavigationLink to="/insights" icon="insights" label="Insights" />
+      <NavigationLink to="/insights" icon="eye" label="Insights" />
     </nav>
   );
 }

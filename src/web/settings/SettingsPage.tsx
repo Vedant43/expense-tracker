@@ -25,6 +25,9 @@ export function SettingsPage({ username }: { username: string }) {
       <button className="button" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
         Sign out
       </button>
+      <p className="muted">
+        Icons: <a href="https://pepicons.com">Pepicons Print</a> by CyCraft, CC BY 4.0.
+      </p>
     </>
   );
 }

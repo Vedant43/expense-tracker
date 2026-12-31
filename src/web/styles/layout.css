@@ -27,13 +27,15 @@
 }
 
 .icon {
-  width: 1.5rem;
-  height: 1.5rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+}
+
+/* The second ink of a two-colour print. */
+.icon [opacity] {
+  opacity: 1;
+  fill: var(--icon-fill);
 }
 
 .navigation {
@@ -42,7 +44,7 @@
   display: flex;
   justify-content: center;
   padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-strong);
   background: var(--background);
 }
 
@@ -51,28 +53,27 @@
   display: grid;
   justify-items: center;
   align-content: center;
-  max-width: 7rem;
+  max-width: 8rem;
   min-height: 4rem;
   border: 0;
+  border-top: 3px solid transparent;
   background: none;
-  color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   text-decoration: none;
   cursor: pointer;
 }
 
 .navigation-item[aria-current='page'] {
+  border-color: var(--accent);
   color: var(--accent);
   font-weight: 700;
 }
 
-.navigation-add .icon {
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0.35rem;
-  border-radius: 50%;
+.navigation-add {
+  --icon-fill: rgb(255 255 255 / 30%);
   background: var(--button);
   color: var(--on-button);
+  font-weight: 700;
 }
 
 .sheet {

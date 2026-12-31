@@ -1,19 +1,72 @@
-const PATHS = {
-  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
-  history: 'M5 6h14M5 12h14M5 18h9',
-  add: 'M12 5v14M5 12h14',
-  people:
-    'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-4 2-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6',
-  insights: 'M5 20v-7M12 20V5M19 20v-10',
+import Add from '~icons/pepicons-print/plus';
+import Bank from '~icons/pepicons-print/bank';
+import Book from '~icons/pepicons-print/book';
+import Briefcase from '~icons/pepicons-print/briefcase';
+import Clapperboard from '~icons/pepicons-print/clapperboard';
+import Coins from '~icons/pepicons-print/coins';
+import Cup from '~icons/pepicons-print/cup';
+import Dots from '~icons/pepicons-print/dots-x';
+import Electricity from '~icons/pepicons-print/electricity';
+import Eye from '~icons/pepicons-print/eye';
+import Gear from '~icons/pepicons-print/gear';
+import Gift from '~icons/pepicons-print/gift';
+import Heart from '~icons/pepicons-print/heart';
+import House from '~icons/pepicons-print/house';
+import KnifeFork from '~icons/pepicons-print/knive-fork';
+import Label from '~icons/pepicons-print/label';
+import Left from '~icons/pepicons-print/angle-left';
+import Monitor from '~icons/pepicons-print/monitor';
+import People from '~icons/pepicons-print/persons';
+import Pill from '~icons/pepicons-print/pill';
+import Right from '~icons/pepicons-print/angle-right';
+import Scooter from '~icons/pepicons-print/motorcycle';
+import Search from '~icons/pepicons-print/loop';
+import Snack from '~icons/pepicons-print/soft-drink';
+import Taxi from '~icons/pepicons-print/taxi';
+import Ticket from '~icons/pepicons-print/ticket';
+import Transfer from '~icons/pepicons-print/arrow-right';
+import TShirt from '~icons/pepicons-print/t-shirt';
+import Wifi from '~icons/pepicons-print/wifi';
+import Wrench from '~icons/pepicons-print/wrench';
+
+/** Pepicons Print by CyCraft, CC BY 4.0. Credited in Settings. */
+const ICONS = {
+  add: Add,
+  bank: Bank,
+  book: Book,
+  briefcase: Briefcase,
+  clapperboard: Clapperboard,
+  coins: Coins,
+  cup: Cup,
+  dots: Dots,
+  electricity: Electricity,
+  eye: Eye,
+  gear: Gear,
+  gift: Gift,
+  heart: Heart,
+  house: House,
+  knifeFork: KnifeFork,
+  label: Label,
+  left: Left,
+  monitor: Monitor,
+  people: People,
+  pill: Pill,
+  right: Right,
+  scooter: Scooter,
+  search: Search,
+  snack: Snack,
+  taxi: Taxi,
+  ticket: Ticket,
+  transfer: Transfer,
+  tShirt: TShirt,
+  wifi: Wifi,
+  wrench: Wrench,
 };
 
-export type IconName = keyof typeof PATHS;
+export type IconName = keyof typeof ICONS;
 
-/** Decorative only. Always show a text label beside it. */
+/** Decorative only. Always give a text label beside it, or on its button. */
 export function Icon({ name }: { name: IconName }) {
-  return (
-    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d={PATHS[name]} />
-    </svg>
-  );
+  const Drawing = ICONS[name];
+  return <Drawing className="icon" aria-hidden="true" />;
 }
