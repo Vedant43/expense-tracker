@@ -91,6 +91,12 @@ export interface MonthSpending {
   spending: number;
 }
 
+export interface DaySpending {
+  /** "YYYY-MM-DD" */
+  date: string;
+  spending: number;
+}
+
 export interface HomeSummary {
   /** "YYYY-MM" */
   month: string;
@@ -102,6 +108,10 @@ export interface HomeSummary {
   iOwe: number;
   /** Six months, oldest first. */
   trend: MonthSpending[];
+  /** The days of the month that have an expense, in no particular order. */
+  days: DaySpending[];
+  /** Every entry of the month, newest first. */
+  entries: Entry[];
   /** The latest entries, whichever month is shown. */
   recentEntries: Entry[];
 }

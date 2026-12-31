@@ -1,4 +1,4 @@
-import { balances, month as periodOf, report } from '../../money/index.ts';
+import { balances, month as periodOf, report, spendingByDay } from '../../money/index.ts';
 import type { HomeSummary } from '../../shared/api.ts';
 import { addMonths } from '../../shared/months.ts';
 import type { Transaction } from '../database/connection.ts';
@@ -31,6 +31,11 @@ export async function getHomeSummary(
       month: trendMonth,
       spending: report(ledger, periodOf(trendMonth)).spending,
     })),
+    days: [...spendingByDay(ledger, periodOf(month))].map(([date, spending]) => ({
+      date,
+      spending,
+    })),
+    entries: entries.filter((entry) => entry.happenedAt.startsWith(month)),
     recentEntries: entries.slice(0, RECENT_ENTRIES),
   };
 }

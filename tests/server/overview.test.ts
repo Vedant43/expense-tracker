@@ -39,6 +39,8 @@ describe('home', () => {
       iOwe: 0,
     });
     expect(home.recentEntries).toHaveLength(4);
+    expect(home.entries).toHaveLength(3);
+    expect(home.days).toEqual([{ date: '2024-05-15', spending: 250 }]);
     expect((await homeFor('2024-05', stranger)).spending).toBe(0);
 
     await me.save({ ...coffee, happenedAt: '2024-03-15T10:00:00' });

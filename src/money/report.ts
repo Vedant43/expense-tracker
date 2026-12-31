@@ -138,6 +138,16 @@ export function report(ledger: Ledger, period?: Period): Report {
   };
 }
 
+/** My spending on each day that has a bill, keyed by date. */
+export function spendingByDay(ledger: Ledger, period?: Period): Map<string, number> {
+  const days = new Map<string, number>();
+  for (const bill of ledger.bills.filter(inside(period))) {
+    const spending = sum(mySpendingByLine(ledger, bill).map((line) => line.amount));
+    days.set(bill.date, (days.get(bill.date) ?? 0) + spending);
+  }
+  return days;
+}
+
 /** The figures shown on one bill. Reports keep each payment in its own month. */
 export function billSummary(ledger: Ledger, bill: Bill) {
   const refunds = ledger.refunds.filter((r) => r.billId === bill.id);
