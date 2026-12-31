@@ -24,7 +24,7 @@ interface NavigationLinkProps {
 
 function NavigationLink({ to, icon, label }: NavigationLinkProps) {
   return (
-    <NavLink className="navigation-item" to={to} end>
+    <NavLink className="navigation-item" to={to}>
       <Icon name={icon} />
       {label}
     </NavLink>

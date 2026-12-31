@@ -34,6 +34,10 @@
   text-align: left;
 }
 
+.split-table .entry-detail {
+  display: block;
+}
+
 .split-table thead th {
   border-bottom: 1px solid var(--line-strong);
   font-size: 0.9rem;
