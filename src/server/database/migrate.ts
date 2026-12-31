@@ -1,7 +1,8 @@
 import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { Database } from './connection.ts';
 
-const MIGRATIONS_FOLDER = new URL('../../../db/migrations/', import.meta.url);
+const MIGRATIONS_FOLDER = join(import.meta.dirname, '../../../db/migrations');
 /** Any fixed number works, as long as every copy of the program uses the same one. */
 const MIGRATION_LOCK = 7262;
 
@@ -24,7 +25,7 @@ export async function migrate(database: Database): Promise<string[]> {
     const pending = migrations.filter((name) => !appliedNames.has(name));
 
     for (const name of pending) {
-      await tx.execute(await readFile(new URL(name, MIGRATIONS_FOLDER), 'utf8'));
+      await tx.execute(await readFile(join(MIGRATIONS_FOLDER, name), 'utf8'));
       await tx.query('INSERT INTO migrations (name) VALUES ($1)', [name]);
     }
     return pending;
