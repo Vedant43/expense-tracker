@@ -22,7 +22,8 @@ interface TreatFormProps {
 
 /** Somebody paid for me and wants nothing back, so there is no account to choose. */
 export function TreatForm({ lists, initialDraft, onSwitch }: TreatFormProps) {
-  const { draft, change, save, isSaving, problem, isInvalid } = useEntryForm(initialDraft);
+  const form = useEntryForm(initialDraft);
+  const { draft, change, isInvalid } = form;
   const people = lists.people.filter(({ id, archived }) => !archived || id === draft.giverId);
 
   function choosePayMode(choice: PayChoice) {
@@ -30,7 +31,7 @@ export function TreatForm({ lists, initialDraft, onSwitch }: TreatFormProps) {
   }
 
   return (
-    <EntryFormLayout onSave={save} amount="" isSaving={isSaving} problem={problem}>
+    <EntryFormLayout form={form} amount="">
       <p className="amount-note">What it was worth, if you know</p>
       <AmountField
         value={draft.amount}

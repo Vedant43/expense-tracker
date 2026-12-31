@@ -72,10 +72,8 @@ export function PaymentForm({ person, lists }: PaymentFormProps) {
 
   return (
     <EntryFormLayout
-      onSave={save}
+      form={{ save, isSaving: settling.isPending, problem: settling.error?.message }}
       amount={amount}
-      isSaving={settling.isPending}
-      problem={settling.error?.message}
       summary={<CreditNote credit={credit} isReceived={isReceived} name={person.name} />}
     >
       <ChoiceChips

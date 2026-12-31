@@ -84,10 +84,12 @@ export function RefundForm({ expense, refunds, lists }: RefundFormProps) {
         {remaining < expense.amount && `, ${formatRupees(remaining)} not refunded yet`}
       </p>
       <EntryFormLayout
-        onSave={() => saving.mutate([])}
+        form={{
+          save: () => saving.mutate([]),
+          isSaving: saving.isPending,
+          problem: saving.error?.message,
+        }}
         amount={amount}
-        isSaving={saving.isPending}
-        problem={saving.error?.message}
       >
         <AmountField
           value={amount}

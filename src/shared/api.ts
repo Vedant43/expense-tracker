@@ -134,6 +134,11 @@ export interface EntryList {
   hasMore: boolean;
 }
 
+/** A saved entry that says nearly the same as a new one. */
+export interface SimilarEntry {
+  entry: Entry | null;
+}
+
 /** Money back for an expense. It lowers the cost in the month of the expense. */
 export interface Refund {
   /** Made on the device, so sending the same one twice cannot record it twice. */

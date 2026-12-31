@@ -34,7 +34,8 @@ const HOW: Record<SavingsEntry['direction'], Choice<SavingsEntry['how']>[]> = {
 };
 
 export function SavingsForm({ lists, initialDraft }: SavingsFormProps) {
-  const { draft, change, save, isSaving, problem, isInvalid } = useEntryForm(initialDraft);
+  const form = useEntryForm(initialDraft);
+  const { draft, change, isInvalid } = form;
   const isAcross = draft.how === 'across';
 
   function chooseHow(how: SavingsEntry['how']) {
@@ -48,10 +49,8 @@ export function SavingsForm({ lists, initialDraft }: SavingsFormProps) {
 
   return (
     <EntryFormLayout
-      onSave={save}
+      form={form}
       amount={draft.amount}
-      isSaving={isSaving}
-      problem={problem}
       summary={<SavingsSummary draft={draft} accounts={lists.accounts} />}
     >
       <ChoiceChips

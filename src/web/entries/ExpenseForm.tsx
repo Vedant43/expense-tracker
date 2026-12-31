@@ -48,7 +48,7 @@ function isInstallment({ categories }: Lists, subcategoryId: string): boolean {
 
 export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps) {
   const form = useEntryForm(initialDraft);
-  const { draft, change, save, isSaving, problem, isInvalid } = form;
+  const { draft, change, isInvalid } = form;
   const [payMode, setPayMode] = useState<PayMode>(() => getPayMode(initialDraft));
   const others = getOthers(draft);
   const iPay = draft.split?.find(({ person }) => person === ME)?.paid !== 0;
@@ -86,10 +86,8 @@ export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps)
   return (
     <>
       <EntryFormLayout
-        onSave={save}
+        form={form}
         amount={draft.amount}
-        isSaving={isSaving}
-        problem={problem}
         summary={
           others.length > 0 && (
             <SplitSummary

@@ -91,6 +91,7 @@ const FIND_ENTRIES_SQL = `
      AND ($2::uuid IS NULL OR e.id = $2)
      AND ($3::date IS NULL OR (e.happened_at >= $3::date
                            AND e.happened_at < $3::date + interval '1 month'))
+     AND ($8::date IS NULL OR e.happened_at::date = $8::date)
      AND ($4::text IS NULL OR position(lower($4) IN lower(
            concat_ws(' ', e.description, e.place, e.notes, e.received_from, c.name, s.name,
                           e.more_words))) > 0)
@@ -126,6 +127,8 @@ export interface EntryFilter {
   id?: string;
   /** "YYYY-MM" */
   month?: string;
+  /** "YYYY-MM-DD" */
+  day?: string;
   text?: string;
   place?: string;
   tag?: string;
@@ -147,6 +150,7 @@ export async function findEntries(
     limit + 1, // One extra row shows whether there are more.
     filter.place ?? null,
     filter.tag ?? null,
+    filter.day ?? null,
   ]);
   return { entries: rows.slice(0, limit).map(toEntry), hasMore: rows.length > limit };
 }

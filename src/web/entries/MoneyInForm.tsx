@@ -16,10 +16,11 @@ interface MoneyInFormProps {
 }
 
 export function MoneyInForm({ lists, initialDraft }: MoneyInFormProps) {
-  const { draft, change, save, isSaving, problem, isInvalid } = useEntryForm(initialDraft);
+  const form = useEntryForm(initialDraft);
+  const { draft, change, isInvalid } = form;
 
   return (
-    <EntryFormLayout onSave={save} amount={draft.amount} isSaving={isSaving} problem={problem}>
+    <EntryFormLayout form={form} amount={draft.amount}>
       <AmountField
         value={draft.amount}
         onChange={(amount) => change({ amount })}

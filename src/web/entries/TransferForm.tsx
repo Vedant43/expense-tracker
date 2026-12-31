@@ -13,7 +13,8 @@ interface TransferFormProps {
 }
 
 export function TransferForm({ lists, initialDraft }: TransferFormProps) {
-  const { draft, change, save, isSaving, problem, isInvalid } = useEntryForm(initialDraft);
+  const form = useEntryForm(initialDraft);
+  const { draft, change, isInvalid } = form;
 
   function chooseSource(accountId: string) {
     const toAccountId = draft.toAccountId === accountId ? '' : draft.toAccountId;
@@ -21,7 +22,7 @@ export function TransferForm({ lists, initialDraft }: TransferFormProps) {
   }
 
   return (
-    <EntryFormLayout onSave={save} amount={draft.amount} isSaving={isSaving} problem={problem}>
+    <EntryFormLayout form={form} amount={draft.amount}>
       <AmountField
         value={draft.amount}
         onChange={(amount) => change({ amount })}
