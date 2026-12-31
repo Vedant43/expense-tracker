@@ -75,6 +75,14 @@
   text-align: left;
 }
 
+/* A name with its Remove button on the same line. */
+.removable {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
 .split-shortcuts {
   display: flex;
   flex-wrap: wrap;

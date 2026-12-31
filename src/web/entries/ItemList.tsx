@@ -38,26 +38,28 @@ export function ItemList({ total, items, onChange, onChangeTotal, invalid }: Ite
             {items.map((item, index) => (
               <tr key={index}>
                 <th scope="row">
-                  {item.isAdjustment ? (
-                    item.name
-                  ) : (
-                    <input
-                      className="item-name"
-                      aria-label={`Item ${index + 1}`}
-                      placeholder="Name"
-                      value={item.name}
-                      onChange={(event) => changeItem(index, { name: event.target.value })}
-                      maxLength={100}
-                    />
-                  )}
-                  <button
-                    type="button"
-                    className="text-button"
-                    aria-label={`Remove item ${index + 1}`}
-                    onClick={() => onChange(items.toSpliced(index, 1))}
-                  >
-                    Remove
-                  </button>
+                  <div className="removable">
+                    {item.isAdjustment ? (
+                      item.name
+                    ) : (
+                      <input
+                        className="item-name"
+                        aria-label={`Item ${index + 1}`}
+                        placeholder="Name"
+                        value={item.name}
+                        onChange={(event) => changeItem(index, { name: event.target.value })}
+                        maxLength={100}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      className="text-button"
+                      aria-label={`Remove item ${index + 1}`}
+                      onClick={() => onChange(items.toSpliced(index, 1))}
+                    >
+                      Remove
+                    </button>
+                  </div>
                 </th>
                 <td className={item.isAdjustment ? 'left-over' : undefined}>
                   {item.isAdjustment ? (

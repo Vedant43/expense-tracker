@@ -58,20 +58,22 @@ export function OtherCategories({
             {parts.map((part, index) => (
               <tr key={index}>
                 <th scope="row">
-                  <SubcategorySelect
-                    label={`Category ${index + 2}`}
-                    categories={lists.categories}
-                    selectedId={part.subcategoryId}
-                    onSelect={(subcategoryId) => changePart(index, { subcategoryId })}
-                  />
-                  <button
-                    type="button"
-                    className="text-button"
-                    aria-label={`Remove category ${index + 2}`}
-                    onClick={() => onChange(parts.toSpliced(index, 1))}
-                  >
-                    Remove
-                  </button>
+                  <div className="removable">
+                    <SubcategorySelect
+                      label={`Category ${index + 2}`}
+                      categories={lists.categories}
+                      selectedId={part.subcategoryId}
+                      onSelect={(subcategoryId) => changePart(index, { subcategoryId })}
+                    />
+                    <button
+                      type="button"
+                      className="text-button"
+                      aria-label={`Remove category ${index + 2}`}
+                      onClick={() => onChange(parts.toSpliced(index, 1))}
+                    >
+                      Remove
+                    </button>
+                  </div>
                 </th>
                 <td>
                   <RupeeCell
