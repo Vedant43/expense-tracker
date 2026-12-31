@@ -13,7 +13,7 @@ export function CategoryTiles({ categories, selectedId, onSelect, invalid }: Cat
   return (
     <fieldset className="tiles" data-invalid={invalid}>
       <legend className="visually-hidden">Category</legend>
-      {categories.map(({ id, name }) => (
+      {categories.map(({ id, name, icon }) => (
         <label key={id} className="tile">
           <input
             type="radio"
@@ -21,7 +21,7 @@ export function CategoryTiles({ categories, selectedId, onSelect, invalid }: Cat
             checked={id === selectedId}
             onChange={() => onSelect(id)}
           />
-          <Icon name={categoryIcon(name)} />
+          <Icon name={categoryIcon({ name, icon })} />
           {name}
         </label>
       ))}

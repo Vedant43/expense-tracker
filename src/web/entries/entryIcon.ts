@@ -1,7 +1,7 @@
-import type { Entry, Lists } from '../../shared/api.ts';
-import type { IconName } from '../components/Icon.tsx';
+import type { Category, Entry, Lists } from '../../shared/api.ts';
+import { isIconName, type IconName } from '../components/Icon.tsx';
 
-/** Icons for the starting lists. Anything renamed or added gets a plain label. */
+/** Icons for the starting lists, until another one is chosen in Settings. */
 const SUBCATEGORY_ICONS: Record<string, IconName> = {
   Coffee: 'cup',
   'Pantry Snacks': 'snack',
@@ -35,8 +35,14 @@ const CATEGORY_ICONS: Record<string, IconName> = {
   Investments: 'coins',
 };
 
-export function categoryIcon(categoryName: string): IconName {
-  return CATEGORY_ICONS[categoryName] ?? 'label';
+type NameAndIcon = Pick<Category, 'name' | 'icon'>;
+
+export function categoryIcon({ name, icon }: NameAndIcon): IconName {
+  return isIconName(icon) ? icon : (CATEGORY_ICONS[name] ?? 'label');
+}
+
+export function subcategoryIcon({ name, icon }: NameAndIcon, category: NameAndIcon): IconName {
+  return isIconName(icon) ? icon : (SUBCATEGORY_ICONS[name] ?? categoryIcon(category));
 }
 
 export function entryIcon(entry: Entry, lists: Lists): IconName {
@@ -44,7 +50,7 @@ export function entryIcon(entry: Entry, lists: Lists): IconName {
   if (entry.type === 'savings') return 'seedling';
   for (const category of lists.categories) {
     const subcategory = category.subcategories.find(({ id }) => id === entry.subcategoryId);
-    if (subcategory) return SUBCATEGORY_ICONS[subcategory.name] ?? categoryIcon(category.name);
+    if (subcategory) return subcategoryIcon(subcategory, category);
   }
   return 'label';
 }
