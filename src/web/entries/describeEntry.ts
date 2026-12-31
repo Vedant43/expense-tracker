@@ -29,6 +29,7 @@ export function describeEntry(entry: Entry, lists: Lists, cost?: number): EntryD
           entry.loanId ? findName(lists.loans, entry.loanId) : '',
           entry.place,
           ...describePayment(entry, lists),
+          ...entry.tags.map((tag) => `#${tag}`),
         ),
         amount: formatRupees(cost ?? share),
       };

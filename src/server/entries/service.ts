@@ -15,6 +15,7 @@ import { settleOverpaid, type OverpaymentDecision } from './overpaid.ts';
 import { refuseBrokenRefunds, refuseSettled } from './protectPayments.ts';
 import { findEntry } from './queries.ts';
 import { insertSavings, updateSavings } from './savings.ts';
+import { matchTags } from './tags.ts';
 import { insertTransfer, updateTransfer } from './transfers.ts';
 import { insertTreat, updateTreat } from './treats.ts';
 
@@ -58,9 +59,13 @@ export async function saveEntry(
 async function saveInTransaction(
   tx: Transaction,
   userId: string,
-  entry: Entry,
+  sentEntry: Entry,
   decision: OverpaymentDecision,
 ): Promise<Entry> {
+  const entry =
+    sentEntry.type === 'expense'
+      ? { ...sentEntry, tags: await matchTags(tx, sentEntry.tags) }
+      : sentEntry;
   await lockEntry(tx, entry.type, entry.id);
   const savedEntry = await findEntry(tx, entry.type, entry.id);
 

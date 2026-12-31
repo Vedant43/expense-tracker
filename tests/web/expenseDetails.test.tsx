@@ -37,3 +37,18 @@ it('divides a bill between categories, and gives the main one what is left', asy
     { otherCategories: [{ subcategoryId: me.idOf('expense:Clothing'), amount: 200 }] },
   ]);
 });
+
+it('adds a tag, and offers it the next time', async () => {
+  const user = await startExpense('Beach shack');
+  await user.click(screen.getByText('Tags', { selector: 'summary' }));
+  await user.click(screen.getByRole('button', { name: 'New tag' }));
+  await user.type(screen.getByLabelText('Name'), 'Goa trip{Enter}');
+  expect((await screen.findByLabelText<HTMLInputElement>('Goa trip')).checked).toBe(true);
+  await user.click(save());
+  await waitFor(() => expect(window.location.pathname).toBe('/'));
+  const [saved] = await findSavedEntries(signedInUser(), 'Beach shack');
+  expect(saved).toMatchObject({ tags: ['Goa trip'] });
+
+  renderApp(signedInUser(), '/new/expense');
+  expect((await screen.findByLabelText<HTMLInputElement>('Goa trip')).checked).toBe(false);
+});

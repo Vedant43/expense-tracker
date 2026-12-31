@@ -41,7 +41,7 @@ export function HistoryPage() {
           <input
             type="search"
             aria-label="Search"
-            placeholder="Search every month"
+            placeholder="Search names, places, tags"
             value={text}
             onChange={(event) => setText(event.target.value)}
             maxLength={100}

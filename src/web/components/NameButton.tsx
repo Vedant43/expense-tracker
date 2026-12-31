@@ -6,7 +6,7 @@ interface NameButtonProps {
   label: string;
   /** Given when renaming. Without it, something new is added. */
   currentName?: string;
-  save: (name: string) => Promise<void>;
+  save: (name: string) => Promise<void> | void;
 }
 
 /** A button that opens into a name to fill in. It works inside another form. */
@@ -16,7 +16,9 @@ export function NameButton({ label, currentName, save }: NameButtonProps) {
   const isNew = currentName === undefined;
 
   const saving = useMutation({
-    mutationFn: () => save(name),
+    mutationFn: async () => {
+      await save(name);
+    },
     onSuccess: () => {
       if (isNew) setName('');
       setIsOpen(false);

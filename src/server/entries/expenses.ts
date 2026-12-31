@@ -2,6 +2,7 @@ import type { ExpenseEntry, SplitPart } from '../../shared/api.ts';
 import { ME } from '../../money/index.ts';
 import type { Transaction } from '../database/connection.ts';
 import { insertLines } from './expenseDetails.ts';
+import { saveTags } from './tags.ts';
 
 /** An expense is a bill with its categories, and a share and payment for each person. */
 export async function insertExpense(
@@ -17,6 +18,7 @@ export async function insertExpense(
   );
   await insertLines(tx, userId, entry);
   await insertPeople(tx, userId, entry);
+  await saveTags(tx, userId, entry);
 }
 
 export async function updateExpense(
@@ -37,6 +39,7 @@ export async function updateExpense(
   }
   await insertLines(tx, userId, entry);
   await insertPeople(tx, userId, entry);
+  await saveTags(tx, userId, entry);
 }
 
 async function insertPeople(tx: Transaction, userId: string, entry: ExpenseEntry): Promise<void> {

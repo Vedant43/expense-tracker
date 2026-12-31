@@ -31,6 +31,11 @@ export async function getLists(tx: Transaction): Promise<Lists> {
         `SELECT place AS value, happened_at FROM bills
          UNION ALL SELECT place, happened_at FROM treats_received`,
       ),
+      tags: await getSuggestions(
+        tx,
+        `SELECT t.name AS value, b.happened_at
+           FROM tags t JOIN bill_tags bt ON bt.tag_id = t.id JOIN bills b ON b.id = bt.bill_id`,
+      ),
       senders: await getSuggestions(tx, 'SELECT received_from AS value, happened_at FROM money_in'),
     },
   };

@@ -61,6 +61,7 @@ export class SignedInUser extends TestClient {
       split: null,
       loanId: null,
       otherCategories: [],
+      tags: [],
       ...changes,
     };
   }

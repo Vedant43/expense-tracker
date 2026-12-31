@@ -30,6 +30,7 @@ export function newExpenseDraft(lists: Lists): Draft<ExpenseEntry> {
     split: null,
     loanId: null,
     otherCategories: [],
+    tags: [],
   };
 }
 

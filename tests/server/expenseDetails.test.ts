@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import type { EntryList } from '../../src/shared/api.ts';
+import type { EntryList, Lists } from '../../src/shared/api.ts';
 import { useSignedInUser } from '../support/signedInApp.ts';
 
 const signedInUser = useSignedInUser();
@@ -30,4 +30,24 @@ it.each([
     me.coffee({ amount: 350, otherCategories }),
   );
   expect(problem).toMatchObject({ status: 400, field: 'otherCategories' });
+});
+
+it('keeps one spelling for each tag, and finds expenses by it', async () => {
+  const me = signedInUser();
+  const first = await me.save(me.coffee({ tags: ['Goa trip', 'Friends'] }));
+  expect(first.tags).toEqual(['Friends', 'Goa trip']);
+  expect(await me.get(`/api/entries/expense/${first.id}`)).toEqual(first);
+
+  const sent = me.coffee({ tags: ['goa TRIP', 'Goa trip'] });
+  const second = await me.save(sent);
+  expect(second.tags).toEqual(['Goa trip']);
+  expect((await me.save(sent)).version).toBe(1); // The same request sent twice counts once.
+
+  const found = await me.get<EntryList>('/api/entries?text=goa');
+  expect(found.entries).toHaveLength(2);
+  const lists = await me.get<Lists>('/api/lists');
+  expect(lists.suggestions.tags.toSorted()).toEqual(['Friends', 'Goa trip']);
+
+  await me.save({ ...second, tags: [] });
+  expect(await me.get(`/api/entries/expense/${sent.id}`)).toMatchObject({ tags: [] });
 });

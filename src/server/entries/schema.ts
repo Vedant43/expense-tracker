@@ -14,6 +14,7 @@ import { checkSplit } from './checkSplit.ts';
 
 const MAX_PEOPLE = 50;
 const MAX_CATEGORIES = 20;
+const MAX_TAGS = 20;
 
 const text = (maxLength: number) =>
   z.string().trim().max(maxLength, `Keep this to ${maxLength} characters or fewer.`);
@@ -58,6 +59,7 @@ const expenseSchema = z.strictObject({
       }),
     )
     .max(MAX_CATEGORIES),
+  tags: z.array(text(60).min(1, 'Enter a name for the tag.')).max(MAX_TAGS),
 });
 
 const treatSchema = z.strictObject({

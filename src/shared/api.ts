@@ -66,6 +66,8 @@ export interface ExpenseEntry extends EntryBase {
   loanId: string | null;
   /** Parts of the amount that belong elsewhere. The rest belongs to `subcategoryId`. */
   otherCategories: CategoryPart[];
+  /** Names, such as "Goa trip". They group expenses across categories. */
+  tags: string[];
 }
 
 export interface CategoryPart {
@@ -275,6 +277,7 @@ export interface Lists {
     descriptions: string[];
     places: string[];
     senders: string[];
+    tags: string[];
   };
 }
 

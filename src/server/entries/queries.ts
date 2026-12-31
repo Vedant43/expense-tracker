@@ -34,14 +34,19 @@ const ALL_ENTRIES_SQL = `
            'otherCategories',
            coalesce((SELECT json_agg(json_build_object('subcategoryId', subcategory_id,
                                                        'amount', amount) ORDER BY position)
-                       FROM bill_lines WHERE bill_id = b.id AND position > 1), '[]')
+                       FROM bill_lines WHERE bill_id = b.id AND position > 1), '[]'),
+           'tags',
+           coalesce((SELECT json_agg(t.name) FROM bill_tags bt JOIN tags t ON t.id = bt.tag_id
+                      WHERE bt.bill_id = b.id), '[]')
          ) AS more_details,
          concat_ws(' ',
            (SELECT string_agg(c.name || ' ' || s.name, ' ')
               FROM bill_lines other
               JOIN subcategories s ON s.id = other.subcategory_id
               JOIN categories c    ON c.id = s.category_id
-             WHERE other.bill_id = b.id AND other.position > 1)
+             WHERE other.bill_id = b.id AND other.position > 1),
+           (SELECT string_agg(t.name, ' ') FROM bill_tags bt JOIN tags t ON t.id = bt.tag_id
+             WHERE bt.bill_id = b.id)
          ) AS more_words
     FROM bills b
     JOIN bill_lines l    ON l.bill_id = b.id AND l.position = 1
@@ -105,7 +110,7 @@ interface EntryRow {
   direction: SavingsEntry['direction'] | null;
   how: SavingsEntry['how'] | null;
   loan_id: string | null;
-  more_details: Pick<ExpenseEntry, 'otherCategories'> | null;
+  more_details: Pick<ExpenseEntry, 'otherCategories' | 'tags'> | null;
 }
 
 export interface EntryFilter {
@@ -164,6 +169,8 @@ function toEntry(row: EntryRow): Entry {
         split: row.split,
         loanId: row.loan_id,
         ...row.more_details!,
+        // Always in the same order, so the same tags count as the same entry.
+        tags: row.more_details!.tags.sort(),
       };
     case 'treat':
       return {

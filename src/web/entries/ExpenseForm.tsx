@@ -24,6 +24,7 @@ import {
 import { SplitSummary } from './SplitSummary.tsx';
 import { SplitTable } from './SplitTable.tsx';
 import { SubcategoryPicker } from './SubcategoryPicker.tsx';
+import { TagPicker } from './TagPicker.tsx';
 import { toTreatDraft } from './switchDraft.ts';
 import { useEntryForm } from './useEntryForm.ts';
 
@@ -175,6 +176,11 @@ export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps)
           parts={draft.otherCategories}
           onChange={(otherCategories) => change({ otherCategories })}
           invalid={isInvalid('otherCategories')}
+        />
+        <TagPicker
+          recentTags={lists.suggestions.tags}
+          selected={draft.tags}
+          onChange={(tags) => change({ tags })}
         />
         <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
       </EntryFormLayout>
