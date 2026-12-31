@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ApiError } from './api/client.ts';
 import { App } from './App.tsx';
+import { applySavedTheme } from './theme/useTheme.ts';
 import '@fontsource-variable/familjen-grotesk';
 import './styles/theme.css';
 import './styles/base.css';
@@ -17,6 +18,8 @@ function shouldRetry(failures: number, error: Error): boolean {
 }
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetry } } });
+
+applySavedTheme();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,26 +1,26 @@
 import { useId } from 'react';
 
-export interface Choice {
-  id: string;
+export interface Choice<Id extends string = string> {
+  id: Id;
   name: string;
 }
 
-interface ChoiceChipsProps {
+interface ChoiceChipsProps<Id extends string> {
   label: string;
-  choices: Choice[];
-  selectedId: string;
-  onSelect: (id: string) => void;
+  choices: Choice<Id>[];
+  selectedId: Id;
+  onSelect: (id: Id) => void;
   invalid?: boolean;
 }
 
 /** One choice from a short list, all visible at once. */
-export function ChoiceChips({
+export function ChoiceChips<Id extends string>({
   label,
   choices,
   selectedId,
   onSelect,
   invalid = false,
-}: ChoiceChipsProps) {
+}: ChoiceChipsProps<Id>) {
   const groupName = useId();
   return (
     <fieldset className="chips" data-invalid={invalid}>

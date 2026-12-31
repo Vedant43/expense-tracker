@@ -1,12 +1,21 @@
 import { useSignOut } from '../auth/useSession.ts';
+import { ChoiceChips } from '../components/ChoiceChips.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
+import { useTheme, type Theme } from '../theme/useTheme.ts';
+
+const THEMES: { id: Theme; name: string }[] = [
+  { id: 'dark', name: 'Dark' },
+  { id: 'light', name: 'Light' },
+];
 
 export function SettingsPage({ username }: { username: string }) {
   const signOut = useSignOut();
+  const [theme, setTheme] = useTheme();
 
   return (
     <>
       <PageHeader title="Settings" />
+      <ChoiceChips label="Appearance" choices={THEMES} selectedId={theme} onSelect={setTheme} />
       <p>Signed in as {username}</p>
       {signOut.isError && (
         <p className="problem" role="alert">
