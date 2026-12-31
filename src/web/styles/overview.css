@@ -10,8 +10,8 @@
 .card {
   min-width: 0;
   padding: 1rem;
-  border-radius: var(--radius);
-  background: var(--surface);
+  border-radius: 4px;
+  background: var(--background);
 }
 
 .card h2 {
@@ -42,7 +42,7 @@
   grid-template-columns: repeat(3, 1fr);
   margin-top: 1rem;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--line);
 }
 
 .total dt {
@@ -96,7 +96,7 @@
   justify-content: center;
   width: 100%;
   height: 6rem;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--line);
 }
 
 .trend-bar {
@@ -129,7 +129,7 @@
 }
 
 .entry-row + .entry-row {
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--line);
 }
 
 .entry-link {

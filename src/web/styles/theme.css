@@ -1,0 +1,33 @@
+/*
+ * Every colour and the typeface, in one place.
+ * light-dark() picks the first colour in light mode and the second in dark mode.
+ */
+:root {
+  --font: 'Familjen Grotesk Variable', system-ui, sans-serif;
+
+  --background: light-dark(#fbfbfa, #171a1b);
+  --text: light-dark(#272b2b, #d9dcda);
+  --text-muted: light-dark(#626967, #939a97);
+
+  /* Thin lines separate rows. Strong lines separate parts of a page. */
+  --line: light-dark(#dfe2e0, #2c3132);
+  --line-strong: light-dark(#8d9492, #6a716f);
+
+  /* Marks what is chosen, and days that cost more than usual. */
+  --accent: light-dark(#37665a, #a3c4b8);
+  --selected: light-dark(#eff3f1, #202627);
+  --icon-fill: light-dark(#c8dad3, #40544e);
+
+  --button: light-dark(#44695f, #38524b);
+  --on-button: #f4f7f5;
+
+  /* Sundays, and the double line under a total. */
+  --red: light-dark(#a24d41, #d19c92);
+  --problem: light-dark(#a3271b, #f0a99e);
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}

@@ -15,9 +15,9 @@
   width: 100%;
   min-height: 3rem;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--background);
   color: var(--text);
 }
 
@@ -25,9 +25,9 @@
   min-height: 3rem;
   padding: 0.5rem 1.25rem;
   border: 0;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--on-accent);
+  border-radius: 4px;
+  background: var(--button);
+  color: var(--on-button);
   font-weight: 600;
   cursor: pointer;
 }
@@ -73,7 +73,7 @@
   min-width: 0;
   padding: 0 0.25rem;
   border: 0;
-  border-bottom: 2px solid var(--border);
+  border-bottom: 2px solid var(--line-strong);
   background: none;
   color: var(--text);
 }
@@ -85,7 +85,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 4px;
 }
 
 .chips legend {
@@ -99,9 +99,9 @@
   align-items: center;
   min-height: 2.75rem;
   padding: 0.25rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 2rem;
-  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--background);
   cursor: pointer;
 }
 
@@ -113,8 +113,8 @@
 
 .chip:has(:checked) {
   border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--button);
+  color: var(--on-button);
   font-weight: 600;
 }
 
@@ -147,7 +147,7 @@ a.button {
 
 .button-danger {
   background: var(--problem);
-  color: light-dark(#ffffff, #3b0b05);
+  color: light-dark(#ffffff, #2b1512);
 }
 
 .entry-actions {
