@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ME } from '../../money/index.ts';
 import type { ExpenseEntry, Lists } from '../../shared/api.ts';
 import { SentenceText } from '../components/SentenceText.tsx';
+import { OverpaidSheet } from '../people/OverpaidSheet.tsx';
 import { PeoplePicker } from '../people/PeoplePicker.tsx';
 import { AccountPicker } from './AccountPicker.tsx';
 import { AmountField } from './AmountField.tsx';
@@ -32,7 +33,8 @@ interface ExpenseFormProps {
 }
 
 export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps) {
-  const { draft, change, save, isSaving, problem, isInvalid } = useEntryForm(initialDraft);
+  const form = useEntryForm(initialDraft);
+  const { draft, change, save, isSaving, problem, isInvalid } = form;
   const [payMode, setPayMode] = useState<PayMode>(() => getPayMode(initialDraft));
   const others = getOthers(draft);
   const iPay = draft.split?.find(({ person }) => person === ME)?.paid !== 0;
@@ -58,94 +60,104 @@ export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps)
   }
 
   return (
-    <EntryFormLayout
-      onSave={save}
-      amount={draft.amount}
-      isSaving={isSaving}
-      problem={problem}
-      summary={
-        others.length > 0 && (
-          <SplitSummary
-            people={lists.people}
-            total={toTotal(draft.amount)}
-            mode={payMode}
-            split={draft.split}
-          />
-        )
-      }
-    >
-      {others.length > 0 && (
-        <p className="amount-note">{payMode === 'own' ? 'My amount' : 'Whole bill'}</p>
-      )}
-      <AmountField value={draft.amount} onChange={changeAmount} invalid={isInvalid('amount')} />
-      <SubcategoryPicker
-        kind="expense"
-        categories={lists.categories}
-        selectedId={draft.subcategoryId}
-        onSelect={(subcategoryId) => change({ subcategoryId })}
-        invalid={isInvalid('subcategoryId')}
-      />
-      <p className="sentence">
-        {iPay && (
-          <>
-            Paid from{' '}
-            <AccountPicker
-              label="Paid from"
-              accounts={lists.accounts}
-              selectedId={draft.accountId ?? ''}
-              onSelect={(accountId) => change({ accountId })}
-              invalid={isInvalid('accountId')}
-            />{' '}
-          </>
+    <>
+      <EntryFormLayout
+        onSave={save}
+        amount={draft.amount}
+        isSaving={isSaving}
+        problem={problem}
+        summary={
+          others.length > 0 && (
+            <SplitSummary
+              people={lists.people}
+              total={toTotal(draft.amount)}
+              mode={payMode}
+              split={draft.split}
+            />
+          )
+        }
+      >
+        {others.length > 0 && (
+          <p className="amount-note">{payMode === 'own' ? 'My amount' : 'Whole bill'}</p>
         )}
-        at{' '}
-        <SentenceText
-          label="Place"
-          value={draft.place}
-          onChange={(place) => change({ place })}
-          maxLength={200}
-          suggestions={lists.suggestions.places}
+        <AmountField value={draft.amount} onChange={changeAmount} invalid={isInvalid('amount')} />
+        <SubcategoryPicker
+          kind="expense"
+          categories={lists.categories}
+          selectedId={draft.subcategoryId}
+          onSelect={(subcategoryId) => change({ subcategoryId })}
+          invalid={isInvalid('subcategoryId')}
         />
-        <br />
-        on{' '}
-        <DateTimeField
-          value={draft.happenedAt}
-          onChange={(happenedAt) => change({ happenedAt })}
-          invalid={isInvalid('happenedAt')}
-        />
-        <br />
-        for{' '}
-        <SentenceText
-          label="Description"
-          value={draft.description}
-          onChange={(description) => change({ description })}
-          maxLength={200}
-          suggestions={lists.suggestions.descriptions}
-        />
-      </p>
-      <PeoplePicker
-        people={lists.people}
-        selectedIds={others}
-        onChange={choosePeople}
-        invalid={isInvalid('people')}
-      />
-      {others.length > 0 && (
-        <PayModeChips
-          selected={payMode}
-          onSelect={choosePayMode}
-          offerTheirTreat={onSwitch !== undefined}
-        />
-      )}
-      {payMode === 'cover' && draft.split && (
-        <SplitTable
+        <p className="sentence">
+          {iPay && (
+            <>
+              Paid from{' '}
+              <AccountPicker
+                label="Paid from"
+                accounts={lists.accounts}
+                selectedId={draft.accountId ?? ''}
+                onSelect={(accountId) => change({ accountId })}
+                invalid={isInvalid('accountId')}
+              />{' '}
+            </>
+          )}
+          at{' '}
+          <SentenceText
+            label="Place"
+            value={draft.place}
+            onChange={(place) => change({ place })}
+            maxLength={200}
+            suggestions={lists.suggestions.places}
+          />
+          <br />
+          on{' '}
+          <DateTimeField
+            value={draft.happenedAt}
+            onChange={(happenedAt) => change({ happenedAt })}
+            invalid={isInvalid('happenedAt')}
+          />
+          <br />
+          for{' '}
+          <SentenceText
+            label="Description"
+            value={draft.description}
+            onChange={(description) => change({ description })}
+            maxLength={200}
+            suggestions={lists.suggestions.descriptions}
+          />
+        </p>
+        <PeoplePicker
           people={lists.people}
-          amount={draft.amount}
-          split={draft.split}
-          onChange={(split) => change({ split })}
-          invalid={isInvalid('split')}
+          selectedIds={others}
+          onChange={choosePeople}
+          invalid={isInvalid('people')}
+        />
+        {others.length > 0 && (
+          <PayModeChips
+            selected={payMode}
+            onSelect={choosePayMode}
+            offerTheirTreat={onSwitch !== undefined}
+          />
+        )}
+        {payMode === 'cover' && draft.split && (
+          <SplitTable
+            people={lists.people}
+            amount={draft.amount}
+            split={draft.split}
+            onChange={(split) => change({ split })}
+            invalid={isInvalid('split')}
+          />
+        )}
+        <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
+      </EntryFormLayout>
+      {form.overpayments && (
+        <OverpaidSheet
+          questions={form.overpayments}
+          lists={lists}
+          onChoose={form.saveWithChoices}
+          onClose={form.dismissProblem}
         />
       )}
-      <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
-    </EntryFormLayout>
+    </>
   );
 }

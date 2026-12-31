@@ -7,11 +7,12 @@ import {
   entryTypeSchema,
   idSchema,
   monthSchema,
+  readBody,
   readValue,
   versionSchema,
 } from '../requestValues.ts';
 import { findEntries, findEntry, type EntryFilter } from './queries.ts';
-import { parseEntry } from './schema.ts';
+import { overpaidSchema, parseEntry } from './schema.ts';
 import { deleteEntry, saveEntry } from './service.ts';
 
 const MAX_SEARCH_LENGTH = 100;
@@ -43,8 +44,19 @@ export function createEntryRoutes(database: Database) {
   });
 
   routes.put('/', async (c) => {
-    const entry = parseEntry(await c.req.json(), c.get('localNow'));
-    return c.json(await saveEntry(database, c.get('user').id, entry));
+    const localNow = c.get('localNow');
+    const entry = parseEntry(await c.req.json(), localNow);
+    const decision = { choices: [], localNow };
+    return c.json(await saveEntry(database, c.get('user').id, entry, decision));
+  });
+
+  /** The same save, with an answer to what happened to money paid too much. */
+  routes.put('/overpaid', async (c) => {
+    const localNow = c.get('localNow');
+    const body = readBody(overpaidSchema, await c.req.json());
+    const entry = parseEntry(body.entry, localNow);
+    const decision = { choices: body.choices, localNow };
+    return c.json(await saveEntry(database, c.get('user').id, entry, decision));
   });
 
   routes.delete('/:type/:id', async (c) => {

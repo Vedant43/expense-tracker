@@ -89,3 +89,31 @@ it('forgives one debt', async () => {
   expect(await screen.findByText('Forgiven')).toBeDefined();
   expect(await getRahul()).toMatchObject({ owedToMe: 300 });
 });
+
+it('asks what happened to extra money when a paid bill gets smaller', async () => {
+  const me = signedInUser();
+  const { openItems } = await getRahul();
+  const dinner = openItems[0]!;
+  await me.request('PUT', '/api/settlements', {
+    type: 'payment',
+    id: randomUUID(),
+    happenedAt: '2026-01-20T10:00:00',
+    personId: rahul,
+    direction: 'received',
+    accountId: me.idOf('SBI'),
+    amount: 300,
+    allocations: [{ kind: 'bill', id: dinner.id, amount: 300 }],
+  });
+
+  const user = renderApp(me, `/entries/expense/${dinner.id}`);
+  const amount = await screen.findByLabelText('Amount');
+  await user.clear(amount);
+  await user.type(amount, '400');
+  await user.click(screen.getByRole('button', { name: 'Save ₹400' }));
+  expect(await screen.findByText(/paid you ₹100 more than this bill now needs/)).toBeDefined();
+  await user.click(screen.getByLabelText('Use for another bill'));
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+
+  await waitFor(() => expect(window.location.pathname).toBe('/'));
+  expect(await getRahul()).toMatchObject({ owedToMe: 250, iOwe: 250 });
+});

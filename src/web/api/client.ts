@@ -1,4 +1,4 @@
-import type { ApiProblem } from '../../shared/api.ts';
+import type { ApiProblem, OverpaymentQuestion } from '../../shared/api.ts';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
@@ -7,6 +7,7 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly field: string | undefined;
+  readonly overpayments: OverpaymentQuestion[] | undefined;
 
   constructor(status: number, problem: ApiProblem) {
     super(problem.message);
@@ -14,6 +15,7 @@ export class ApiError extends Error {
     this.status = status;
     this.code = problem.code;
     this.field = problem.field;
+    this.overpayments = problem.overpayments;
   }
 }
 

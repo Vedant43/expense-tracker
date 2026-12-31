@@ -1,6 +1,6 @@
 import type { ErrorHandler } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import type { ApiProblem } from '../shared/api.ts';
+import type { ApiProblem, OverpaymentQuestion } from '../shared/api.ts';
 
 type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 429;
 
@@ -9,13 +9,21 @@ export class RequestError extends Error {
   readonly status: ErrorStatus;
   readonly code: string;
   readonly field: string | undefined;
+  readonly overpayments: OverpaymentQuestion[] | undefined;
 
-  constructor(status: ErrorStatus, code: string, message: string, field?: string) {
+  constructor(
+    status: ErrorStatus,
+    code: string,
+    message: string,
+    field?: string,
+    overpayments?: OverpaymentQuestion[],
+  ) {
     super(message);
     this.name = 'RequestError';
     this.status = status;
     this.code = code;
     this.field = field;
+    this.overpayments = overpayments;
   }
 }
 
@@ -26,6 +34,7 @@ export const handleError: ErrorHandler = (error, c) => {
   if (error instanceof RequestError) {
     const problem: ApiProblem = { code: error.code, message: error.message };
     if (error.field) problem.field = error.field;
+    if (error.overpayments) problem.overpayments = error.overpayments;
     return c.json(problem, error.status);
   }
   if (error instanceof HTTPException) {

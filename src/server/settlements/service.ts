@@ -1,5 +1,5 @@
 import { checkLedger, overpayments, type Ledger } from '../../money/index.ts';
-import type { Payment, SetOff, Settlement } from '../../shared/api.ts';
+import type { Payment, PaymentAllocation, SetOff, Settlement } from '../../shared/api.ts';
 import {
   isDuplicateKeyError,
   runAsUser,
@@ -131,6 +131,38 @@ async function insertSettlement(
   }
 }
 
+/**
+ * Saves what the money rules changed: payments they added, and what existing
+ * payments are for. The amount, date and account of a payment never change.
+ */
+export async function replacePayments(
+  tx: Transaction,
+  userId: string,
+  before: Ledger['settlements'],
+  after: Ledger['settlements'],
+  localNow: string,
+): Promise<void> {
+  const savedIds = new Set(before.map(({ id }) => id));
+  for (const settlement of after.filter((item) => !before.includes(item))) {
+    const { id, person, direction, accountId, amount } = settlement;
+    const allocations = settlement.allocations.map(
+      ({ target, amount: part }): PaymentAllocation => ({
+        kind: target.kind,
+        id: target.kind === 'bill' ? target.billId : target.settlementId,
+        amount: part,
+      }),
+    );
+    if (savedIds.has(id)) {
+      await tx.query('DELETE FROM settlement_allocations WHERE settlement_id = $1', [id]);
+      await insertAllocations(tx, userId, id, allocations);
+      continue;
+    }
+    const base = { type: 'payment' as const, id, happenedAt: localNow, personId: person };
+    await checkPersonAndAccount(tx, { ...base, direction, accountId, amount, allocations });
+    await insertPayment(tx, userId, { ...base, direction, accountId, amount, allocations });
+  }
+}
+
 async function insertPayment(tx: Transaction, userId: string, payment: Payment): Promise<void> {
   const { id, happenedAt, personId, direction, accountId, amount, allocations } = payment;
   await tx.query(
@@ -138,6 +170,15 @@ async function insertPayment(tx: Transaction, userId: string, payment: Payment):
      VALUES ($1, $2, $3, $4, $5, $6, $7)`,
     [userId, id, happenedAt, personId, direction, accountId, amount],
   );
+  await insertAllocations(tx, userId, id, allocations);
+}
+
+async function insertAllocations(
+  tx: Transaction,
+  userId: string,
+  paymentId: string,
+  allocations: PaymentAllocation[],
+): Promise<void> {
   for (const [position, allocation] of allocations.entries()) {
     const isBill = allocation.kind === 'bill';
     await tx.query(
@@ -146,7 +187,7 @@ async function insertPayment(tx: Transaction, userId: string, payment: Payment):
        VALUES ($1, $2, $3, $4, $5, $6)`,
       [
         userId,
-        id,
+        paymentId,
         position,
         isBill ? allocation.id : null,
         isBill ? null : allocation.id,

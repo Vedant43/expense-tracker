@@ -82,6 +82,22 @@ const entrySchema = z.discriminatedUnion('type', [
   transferSchema,
 ]);
 
+const personId = z.uuid();
+
+/** An edited entry, with a choice for each person who has now paid too much. */
+export const overpaidSchema = z.strictObject({
+  entry: z.unknown(),
+  choices: z
+    .array(
+      z.discriminatedUnion('kind', [
+        z.strictObject({ personId, kind: z.literal('credit') }),
+        z.strictObject({ personId, kind: z.literal('returned'), accountId }),
+        z.strictObject({ personId, kind: z.literal('move'), toBillId: z.uuid() }),
+      ]),
+    )
+    .max(MAX_PEOPLE),
+});
+
 /** Checks an entry sent by a device. `localNow` is the user's own clock time. */
 export function parseEntry(input: unknown, localNow: string): Entry {
   const entry = readBody(entrySchema, input);

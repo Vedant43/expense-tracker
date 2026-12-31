@@ -143,6 +143,51 @@ it('settles a debt once when two devices try together', async () => {
   expect(statuses.sort()).toEqual([204, 400]);
 });
 
+it.each(['credit', 'returned', 'move'] as const)(
+  'asks what happened to extra money after an edit: %s',
+  async (kind) => {
+    const me = signedInUser();
+    const bill = await shareBill('me', 600);
+    const received = payment(300, { allocations: [forBill(bill.id, 300)] });
+    await settle(received);
+    const other = await shareBill('me', 400);
+
+    const entry = {
+      ...bill,
+      split: [
+        { person: 'me', share: 400, paid: 600 },
+        { person: friend, share: 200, paid: 0 },
+      ],
+    };
+    const question = await me.getProblem('PUT', '/api/entries', entry);
+    expect(question).toMatchObject({
+      code: 'OVERPAID',
+      overpayments: [{ personId: friend, amount: 100, paidBy: 'them', openBills: [other] }],
+    });
+
+    const choice = {
+      personId: friend,
+      kind,
+      ...(kind === 'returned' && { accountId: me.idOf('PNB') }),
+      ...(kind === 'move' && { toBillId: other.id }),
+    };
+    const answer = { entry, choices: [choice] };
+    expect((await me.request('PUT', '/api/entries/overpaid', answer)).status).toBe(200);
+    // Sending the same answer twice changes nothing more.
+    expect((await me.request('PUT', '/api/entries/overpaid', answer)).status).toBe(200);
+
+    const { owedToMe, iOwe, settlements } = await getFriend();
+    const expected = {
+      credit: { owedToMe: 200, iOwe: 100 },
+      returned: { owedToMe: 200, iOwe: 0 },
+      move: { owedToMe: 100, iOwe: 0 },
+    };
+    expect({ owedToMe, iOwe }).toEqual(expected[kind]);
+    expect(settlements).toHaveLength(kind === 'returned' ? 2 : 1);
+    expect(settlements).toContainEqual(expect.objectContaining({ id: received.id, amount: 300 }));
+  },
+);
+
 it('protects a settled bill until the payment is deleted', async () => {
   const me = signedInUser();
   const bill = await shareBill('me', 200);

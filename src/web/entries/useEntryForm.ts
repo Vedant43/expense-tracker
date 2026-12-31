@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import type { OverpaymentChoice } from '../../shared/api.ts';
 import { ApiError, callApi } from '../api/client.ts';
 import { useGoBack } from '../layout/useGoBack.ts';
 import { toEntry, type AnyDraft } from './draft.ts';
@@ -11,7 +12,12 @@ export function useEntryForm<SomeDraft extends AnyDraft>(initialDraft: SomeDraft
   const goBack = useGoBack();
 
   const saving = useMutation({
-    mutationFn: () => callApi('PUT', '/entries', toEntry(draft)),
+    mutationFn: (choices: OverpaymentChoice[]) => {
+      const entry = toEntry(draft);
+      return choices.length === 0
+        ? callApi('PUT', '/entries', entry)
+        : callApi('PUT', '/entries/overpaid', { entry, choices });
+    },
     onSuccess: async () => {
       // Every total and list may have changed.
       await queryClient.invalidateQueries();
@@ -24,13 +30,17 @@ export function useEntryForm<SomeDraft extends AnyDraft>(initialDraft: SomeDraft
     if (saving.isError) saving.reset();
   }
 
-  const problemField = saving.error instanceof ApiError ? saving.error.field : undefined;
+  const apiError = saving.error instanceof ApiError ? saving.error : undefined;
   return {
     draft,
     change,
-    save: () => saving.mutate(),
+    save: () => saving.mutate([]),
+    /** Saves again, saying what happened to money that was paid too much. */
+    saveWithChoices: (choices: OverpaymentChoice[]) => saving.mutate(choices),
+    overpayments: apiError?.overpayments,
+    dismissProblem: () => saving.reset(),
     isSaving: saving.isPending,
     problem: saving.error?.message,
-    isInvalid: (field: string) => field === problemField,
+    isInvalid: (field: string) => field === apiError?.field,
   };
 }

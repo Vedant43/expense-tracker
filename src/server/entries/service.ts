@@ -11,7 +11,8 @@ import { lockPeople } from '../settlements/service.ts';
 import { checkChoices, getPeopleOn } from './checkChoices.ts';
 import { insertExpense, updateExpense } from './expenses.ts';
 import { insertMoneyIn, updateMoneyIn } from './moneyIn.ts';
-import { refuseOverpaid, refuseSettled } from './protectPayments.ts';
+import { settleOverpaid, type OverpaymentDecision } from './overpaid.ts';
+import { refuseSettled } from './protectPayments.ts';
 import { findEntry } from './queries.ts';
 import { insertTransfer, updateTransfer } from './transfers.ts';
 import { insertTreat, updateTreat } from './treats.ts';
@@ -27,8 +28,14 @@ const changedElsewhere = () =>
   new RequestError(409, 'CHANGED_ELSEWHERE', 'This entry was changed on another device.');
 
 /** Creates or updates an entry. Sending the same save again changes nothing. */
-export async function saveEntry(database: Database, userId: string, entry: Entry): Promise<Entry> {
-  const save = () => runAsUser(database, userId, (tx) => saveInTransaction(tx, userId, entry));
+export async function saveEntry(
+  database: Database,
+  userId: string,
+  entry: Entry,
+  decision: OverpaymentDecision,
+): Promise<Entry> {
+  const save = () =>
+    runAsUser(database, userId, (tx) => saveInTransaction(tx, userId, entry, decision));
   try {
     return await save();
   } catch (error) {
@@ -46,7 +53,12 @@ export async function saveEntry(database: Database, userId: string, entry: Entry
   }
 }
 
-async function saveInTransaction(tx: Transaction, userId: string, entry: Entry): Promise<Entry> {
+async function saveInTransaction(
+  tx: Transaction,
+  userId: string,
+  entry: Entry,
+  decision: OverpaymentDecision,
+): Promise<Entry> {
   await lockEntry(tx, entry.type, entry.id);
   const savedEntry = await findEntry(tx, entry.type, entry.id);
 
@@ -62,7 +74,7 @@ async function saveInTransaction(tx: Transaction, userId: string, entry: Entry):
   if (savedEntry) {
     await lockPeople(tx, [...getPeopleOn(savedEntry), ...getPeopleOn(entry)]);
     await updateEntry(tx, userId, entry);
-    if (entry.type === 'expense') await refuseOverpaid(tx, entry.id);
+    if (entry.type === 'expense') await settleOverpaid(tx, userId, entry.id, decision);
   } else await insertEntry(tx, userId, entry);
   return { ...entry, version: entry.version + 1 };
 }

@@ -6,7 +6,25 @@ export interface ApiProblem {
   message: string;
   /** The form field the problem is about, when there is one. */
   field?: string;
+  /** Set when an edit leaves somebody having paid too much. */
+  overpayments?: OverpaymentQuestion[];
 }
+
+/** Extra money on an edited bill. The owner says what happened to it. */
+export interface OverpaymentQuestion {
+  personId: string;
+  amount: number;
+  paidBy: 'them' | 'me';
+  /** Other bills with this person that could take all of it. */
+  openBills: ExpenseEntry[];
+}
+
+export type OverpaymentChoice = { personId: string } & (
+  | { kind: 'credit' }
+  /** It was handed back now, through this account. */
+  | { kind: 'returned'; accountId: string }
+  | { kind: 'move'; toBillId: string }
+);
 
 export const ENTRY_TYPES = ['expense', 'treat', 'money_in', 'transfer'] as const;
 export type EntryType = (typeof ENTRY_TYPES)[number];
