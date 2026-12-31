@@ -22,6 +22,29 @@ npm start
 
 Open http://localhost:3000. While changing the code, use `npm run dev` instead of the last two commands, and open the address Vite prints.
 
+## Open it on your phone at home
+
+Your phone and computer must be on the same Wi-Fi, and the computer must be running Hisaab. The connection is not encrypted, so use this only on Wi-Fi you trust.
+
+1. Start it so that other devices can reach it: `HOST=0.0.0.0 ALLOW_HTTP=true npm start`
+2. On WSL, Windows must pass the connection on. Run `hostname -I` in Ubuntu and take the first address. Then, in PowerShell as administrator:
+
+   ```
+   netsh interface portproxy add v4tov4 listenport=3000 listenaddress=0.0.0.0 connectport=3000 connectaddress=<that address>
+   New-NetFirewallRule -DisplayName "Hisaab" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private
+   ```
+
+   The WSL address can change after a restart. If the phone stops connecting, run the first command again with the new address.
+
+3. Run `ipconfig` in PowerShell, take the Wi-Fi IPv4 address, and open `http://<that address>:3000` on the phone.
+
+To undo step 2:
+
+```
+netsh interface portproxy delete v4tov4 listenport=3000 listenaddress=0.0.0.0
+Remove-NetFirewallRule -DisplayName "Hisaab"
+```
+
 ## Backups
 
 `npm run backup` saves a copy of the database in `~/hisaab-backups` and deletes copies older than 30 days. Set `BACKUP_FOLDER` to keep them somewhere else. A folder on another disk, or one that syncs to the cloud, also protects you when this computer breaks.
@@ -50,6 +73,8 @@ npm run check
 ```
 
 The database tests use PGlite, the PostgreSQL engine running inside the test process, so they need no database server.
+
+Hosting is not set up yet. `docs/hosting-handoff.md` says what is known and what is left.
 
 ## Where things are
 
