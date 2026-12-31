@@ -13,15 +13,20 @@ const baseFields = {
 const billAmountSchema = z.strictObject({ billId: z.uuid(), amount: amountSchema });
 const billAmounts = z.array(billAmountSchema).min(1, 'Choose at least one bill.').max(MAX_BILLS);
 
+const allocationsSchema = z
+  .array(z.strictObject({ kind: z.enum(['bill', 'credit']), id: z.uuid(), amount: amountSchema }))
+  .max(MAX_BILLS);
+
+/** What a saved payment is for. The payment itself never changes. */
+export const reallocateSchema = z.strictObject({ allocations: allocationsSchema });
+
 const paymentSchema = z.strictObject({
   ...baseFields,
   type: z.literal('payment'),
   direction: z.enum(['received', 'paid']),
   accountId: z.uuid({ error: 'Choose an account.' }),
   amount: amountSchema,
-  allocations: z
-    .array(z.strictObject({ kind: z.enum(['bill', 'credit']), id: z.uuid(), amount: amountSchema }))
-    .max(MAX_BILLS),
+  allocations: allocationsSchema,
 });
 
 const setOffSchema = z.strictObject({

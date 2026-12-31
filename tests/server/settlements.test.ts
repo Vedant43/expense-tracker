@@ -100,6 +100,20 @@ it('keeps extra money as credit, until it is paid back', async () => {
   expect(await signedInUser().getProblem('DELETE', path)).toMatchObject({ code: 'CREDIT_USED' });
 });
 
+it('uses credit for a later bill, but never more than there is', async () => {
+  const me = signedInUser();
+  const received = payment(150);
+  await settle(received);
+  const bill = await shareBill('me', 600);
+  const use = (amount: number) => ({ allocations: [forBill(bill.id, amount)] });
+  const path = `/api/settlements/payment/${received.id}/allocations`;
+
+  expect(await me.getProblem('PUT', path, use(200))).toMatchObject({ code: 'BAD_SETTLEMENT' });
+  await me.request('PUT', path, use(150));
+  await me.request('PUT', path, use(150));
+  expect(await getFriend()).toMatchObject({ owedToMe: 150, iOwe: 0 });
+});
+
 it('sets off bills in opposite directions', async () => {
   const theirs = await shareBill('me', 600);
   const mine = await shareBill('friend', 500);

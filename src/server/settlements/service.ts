@@ -6,7 +6,7 @@ import {
   type Database,
   type Transaction,
 } from '../database/connection.ts';
-import { RequestError } from '../errors.ts';
+import { notFound, RequestError } from '../errors.ts';
 import { addSettlement, loadLedger } from '../overview/ledger.ts';
 
 const TABLES: Record<Settlement['type'], string> = {
@@ -37,6 +37,32 @@ export async function saveSettlement(
     if (!isDuplicateKeyError(error)) throw error;
     throw new RequestError(409, 'ID_TAKEN', 'This could not be saved. Start a new one.');
   }
+}
+
+/** Changes what a payment is for, which is how its credit is used for another bill. */
+export async function reallocatePayment(
+  database: Database,
+  userId: string,
+  id: string,
+  allocations: PaymentAllocation[],
+): Promise<void> {
+  await runAsUser(database, userId, async (tx) => {
+    const [saved] = await tx.query<{ person_id: string }>(
+      'SELECT person_id FROM settlements WHERE id = $1',
+      [id],
+    );
+    if (!saved) throw notFound();
+    await lockPeople(tx, [saved.person_id]);
+
+    const { ledger, settlements } = await loadLedger(tx);
+    const payment = settlements.find((settlement) => settlement.id === id);
+    if (payment?.type !== 'payment') throw notFound();
+    ledger.settlements = ledger.settlements.filter((settlement) => settlement.id !== id);
+    checkSettlement(ledger, { ...payment, allocations });
+
+    await tx.query('DELETE FROM settlement_allocations WHERE settlement_id = $1', [id]);
+    await insertAllocations(tx, userId, id, allocations);
+  });
 }
 
 export async function deleteSettlement(

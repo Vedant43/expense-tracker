@@ -66,6 +66,12 @@ it('lets me choose what a payment is for, and keeps the rest as credit', async (
 
   await waitFor(() => expect(window.location.pathname).toBe(`/people/${rahul}`));
   expect(await getRahul()).toMatchObject({ owedToMe: 300, iOwe: 300 });
+
+  await user.click(await screen.findByRole('button', { name: 'Use credit' }));
+  expect(screen.getByLabelText<HTMLInputElement>(/^Dinner/).checked).toBe(true);
+  await user.click(screen.getByRole('button', { name: 'Use ₹50' }));
+  await waitFor(() => expect(screen.queryByText('Credit from a payment')).toBeNull());
+  expect(await getRahul()).toMatchObject({ owedToMe: 250, iOwe: 250 });
 });
 
 it('sets off the bills I choose', async () => {
