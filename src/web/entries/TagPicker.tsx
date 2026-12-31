@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { NameButton } from '../components/NameButton.tsx';
 
 const MAX_SHOWN = 12;
@@ -12,7 +11,6 @@ interface TagPickerProps {
 
 /** Groups expenses across categories, such as everything from one trip. */
 export function TagPicker({ recentTags, selected, onChange }: TagPickerProps) {
-  const [startsOpen] = useState(selected.length > 0);
   const choices = [...new Set([...recentTags.slice(0, MAX_SHOWN), ...selected])];
 
   function toggle(tag: string) {
@@ -29,18 +27,15 @@ export function TagPicker({ recentTags, selected, onChange }: TagPickerProps) {
   }
 
   return (
-    <details className="more" open={startsOpen}>
-      <summary>Tags</summary>
-      <fieldset className="chips">
-        <legend>Tags</legend>
-        {choices.map((tag) => (
-          <label key={tag} className="chip">
-            <input type="checkbox" checked={selected.includes(tag)} onChange={() => toggle(tag)} />
-            {tag}
-          </label>
-        ))}
-        <NameButton label="New tag" save={addTag} />
-      </fieldset>
-    </details>
+    <fieldset className="chips titled-chips">
+      <legend>Tags</legend>
+      {choices.map((tag) => (
+        <label key={tag} className="chip">
+          <input type="checkbox" checked={selected.includes(tag)} onChange={() => toggle(tag)} />
+          {tag}
+        </label>
+      ))}
+      <NameButton label="New tag" save={addTag} />
+    </fieldset>
   );
 }

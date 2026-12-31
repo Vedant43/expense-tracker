@@ -1,5 +1,6 @@
 import type { Lists, TreatEntry } from '../../shared/api.ts';
 import { SentenceSelect } from '../components/SentenceSelect.tsx';
+import { MoreDetails } from '../components/MoreDetails.tsx';
 import { SentenceText } from '../components/SentenceText.tsx';
 import { AmountField } from './AmountField.tsx';
 import { DateTimeField } from './DateTimeField.tsx';
@@ -77,7 +78,9 @@ export function TreatForm({ lists, initialDraft, onSwitch }: TreatFormProps) {
         />
       </p>
       {onSwitch && <PayModeChips selected="theirs" onSelect={choosePayMode} offerTheirTreat />}
-      <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
+      <MoreDetails summary="Notes" startsOpen={initialDraft.notes !== ''}>
+        <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
+      </MoreDetails>
     </EntryFormLayout>
   );
 }

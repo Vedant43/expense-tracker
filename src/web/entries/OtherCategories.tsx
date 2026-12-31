@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { CategoryPart, Lists } from '../../shared/api.ts';
 import { getMainAmount } from '../../shared/categories.ts';
 import { RupeeCell } from '../components/RupeeCell.tsx';
@@ -25,7 +24,6 @@ export function OtherCategories({
   onChange,
   invalid,
 }: OtherCategoriesProps) {
-  const [startsOpen] = useState(parts.length > 0);
   const mainName = mainSubcategoryId
     ? findSubcategoryName(lists, mainSubcategoryId)
     : 'The category above';
@@ -35,8 +33,7 @@ export function OtherCategories({
   }
 
   return (
-    <details className="more" open={startsOpen}>
-      <summary>More than one category</summary>
+    <>
       {parts.length > 0 && (
         <table className="split-table" data-invalid={invalid}>
           <thead>
@@ -94,6 +91,6 @@ export function OtherCategories({
       >
         Add a category
       </button>
-    </details>
+    </>
   );
 }

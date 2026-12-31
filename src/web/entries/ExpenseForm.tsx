@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ME } from '../../money/index.ts';
 import type { ExpenseEntry, Lists } from '../../shared/api.ts';
+import { MoreDetails } from '../components/MoreDetails.tsx';
 import { SentenceText } from '../components/SentenceText.tsx';
 import { LoanPicker } from '../loans/LoanPicker.tsx';
 import { OverpaidSheet } from '../people/OverpaidSheet.tsx';
@@ -10,9 +11,7 @@ import { AmountField } from './AmountField.tsx';
 import { DateTimeField } from './DateTimeField.tsx';
 import type { AnyDraft, Draft } from './draft.ts';
 import { EntryFormLayout } from './EntryFormLayout.tsx';
-import { ItemList } from './ItemList.tsx';
-import { NotesField } from './NotesField.tsx';
-import { OtherCategories } from './OtherCategories.tsx';
+import { ExpenseDetails, hasDetails } from './ExpenseDetails.tsx';
 import { PayModeChips, type PayChoice } from './PayModeChips.tsx';
 import {
   getOthers,
@@ -25,7 +24,6 @@ import {
 import { SplitSummary } from './SplitSummary.tsx';
 import { SplitTable } from './SplitTable.tsx';
 import { SubcategoryPicker } from './SubcategoryPicker.tsx';
-import { TagPicker } from './TagPicker.tsx';
 import { toTreatDraft } from './switchDraft.ts';
 import { useEntryForm } from './useEntryForm.ts';
 
@@ -148,49 +146,40 @@ export function ExpenseForm({ lists, initialDraft, onSwitch }: ExpenseFormProps)
             suggestions={lists.suggestions.descriptions}
           />
         </p>
-        <PeoplePicker
-          people={lists.people}
-          selectedIds={others}
-          onChange={choosePeople}
-          invalid={isInvalid('people')}
-        />
-        {others.length > 0 && (
-          <PayModeChips
-            selected={payMode}
-            onSelect={choosePayMode}
-            offerTheirTreat={onSwitch !== undefined}
-          />
-        )}
-        {payMode === 'cover' && draft.split && (
-          <SplitTable
+        <MoreDetails
+          summary="More details"
+          startsOpen={others.length > 0 || hasDetails(initialDraft)}
+        >
+          <PeoplePicker
             people={lists.people}
-            amount={draft.amount}
-            split={draft.split}
-            onChange={(split) => change({ split })}
-            invalid={isInvalid('split')}
+            selectedIds={others}
+            onChange={choosePeople}
+            invalid={isInvalid('people')}
           />
-        )}
-        <ItemList
-          total={toTotal(draft.amount)}
-          items={draft.items}
-          onChange={(items) => change({ items })}
-          onChangeTotal={(total) => changeAmount(String(total))}
-          invalid={isInvalid('items')}
-        />
-        <OtherCategories
-          lists={lists}
-          amount={toTotal(draft.amount)}
-          mainSubcategoryId={draft.subcategoryId}
-          parts={draft.otherCategories}
-          onChange={(otherCategories) => change({ otherCategories })}
-          invalid={isInvalid('otherCategories')}
-        />
-        <TagPicker
-          recentTags={lists.suggestions.tags}
-          selected={draft.tags}
-          onChange={(tags) => change({ tags })}
-        />
-        <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
+          {others.length > 0 && (
+            <PayModeChips
+              selected={payMode}
+              onSelect={choosePayMode}
+              offerTheirTreat={onSwitch !== undefined}
+            />
+          )}
+          {payMode === 'cover' && draft.split && (
+            <SplitTable
+              people={lists.people}
+              amount={draft.amount}
+              split={draft.split}
+              onChange={(split) => change({ split })}
+              invalid={isInvalid('split')}
+            />
+          )}
+          <ExpenseDetails
+            lists={lists}
+            draft={draft}
+            change={change}
+            onChangeAmount={changeAmount}
+            isInvalid={isInvalid}
+          />
+        </MoreDetails>
       </EntryFormLayout>
       {form.overpayments && (
         <OverpaidSheet

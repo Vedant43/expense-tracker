@@ -15,13 +15,13 @@ async function startExpense(description: string) {
   await user.click(screen.getByLabelText('Food & Drinks'));
   await user.click(screen.getByLabelText('Coffee'));
   await user.type(screen.getByLabelText('Description'), description);
+  await user.click(screen.getByText('More details'));
   return user;
 }
 
 it('divides a bill between categories, and gives the main one what is left', async () => {
   const me = signedInUser();
   const user = await startExpense('Mall');
-  await user.click(screen.getByText('More than one category'));
   await user.click(screen.getByRole('button', { name: 'Add a category' }));
   await user.type(screen.getByLabelText('Category 2: amount'), '200');
   expect(screen.getByRole('cell', { name: '150' })).toBeTruthy();
@@ -40,7 +40,6 @@ it('divides a bill between categories, and gives the main one what is left', asy
 
 it('adds a tag, and offers it the next time', async () => {
   const user = await startExpense('Beach shack');
-  await user.click(screen.getByText('Tags', { selector: 'summary' }));
   await user.click(screen.getByRole('button', { name: 'New tag' }));
   await user.type(screen.getByLabelText('Name'), 'Goa trip{Enter}');
   expect((await screen.findByLabelText<HTMLInputElement>('Goa trip')).checked).toBe(true);
@@ -55,7 +54,6 @@ it('adds a tag, and offers it the next time', async () => {
 
 it('lists items, and explains a difference as a discount', async () => {
   const user = await startExpense('Snacks');
-  await user.click(screen.getByText('Items'));
   const addItem = screen.getByRole('button', { name: 'Add an item' });
   await user.click(addItem);
   await user.type(screen.getByLabelText('Item 1'), 'Peanuts');
@@ -80,7 +78,6 @@ it('lists items, and explains a difference as a discount', async () => {
 
 it('can take the amount from the items', async () => {
   const user = await startExpense('More snacks');
-  await user.click(screen.getByText('Items'));
   await user.click(screen.getByRole('button', { name: 'Add an item' }));
   await user.type(screen.getByLabelText('Item 1: price'), '300');
   await user.click(screen.getByRole('button', { name: 'Change the amount to ₹300' }));

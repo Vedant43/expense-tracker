@@ -1,4 +1,5 @@
 import type { Lists, MoneyInEntry } from '../../shared/api.ts';
+import { MoreDetails } from '../components/MoreDetails.tsx';
 import { SentenceText } from '../components/SentenceText.tsx';
 import { AccountPicker } from './AccountPicker.tsx';
 import { AmountField } from './AmountField.tsx';
@@ -65,7 +66,9 @@ export function MoneyInForm({ lists, initialDraft }: MoneyInFormProps) {
           suggestions={lists.suggestions.descriptions}
         />
       </p>
-      <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
+      <MoreDetails summary="Notes" startsOpen={initialDraft.notes !== ''}>
+        <NotesField value={draft.notes} onChange={(notes) => change({ notes })} />
+      </MoreDetails>
     </EntryFormLayout>
   );
 }

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { Item } from '../../shared/api.ts';
 import { getUnlistedAmount } from '../../shared/items.ts';
 import { RupeeCell } from '../components/RupeeCell.tsx';
@@ -17,15 +16,12 @@ const NEW_ITEM: Item = { name: '', amount: null, isAdjustment: false };
 
 /** What was on the receipt. Prices are optional, and never add to the amount. */
 export function ItemList({ total, items, onChange, onChangeTotal, invalid }: ItemListProps) {
-  const [startsOpen] = useState(items.length > 0);
-
   function changeItem(index: number, changes: Partial<Item>) {
     onChange(items.map((item, i) => (i === index ? { ...item, ...changes } : item)));
   }
 
   return (
-    <details className="more" open={startsOpen}>
-      <summary>Items</summary>
+    <>
       {items.length > 0 && (
         <table className="split-table" data-invalid={invalid}>
           <thead>
@@ -90,7 +86,7 @@ export function ItemList({ total, items, onChange, onChangeTotal, invalid }: Ite
       >
         Add an item
       </button>
-    </details>
+    </>
   );
 }
 
