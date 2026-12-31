@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { renderApp } from '../support/renderApp.tsx';
 import { useSignedInUser } from '../support/signedInApp.ts';
@@ -24,7 +24,8 @@ it('opens the chosen screen and marks it as current', async () => {
 it('asks what to add', async () => {
   const user = renderApp(signedInUser());
   await user.click(await screen.findByRole('button', { name: 'Add' }));
-  expect(screen.getByRole('dialog', { name: 'Add' })).toBeTruthy();
+  const choices = within(screen.getByRole('dialog', { name: 'Add' })).getAllByRole('link');
+  expect(choices.map((choice) => choice.textContent)).toEqual(['Expense', 'Money In', 'Transfer']);
   await user.click(screen.getByRole('link', { name: 'Expense' }));
   expect(window.location.pathname).toBe('/new/expense');
   expect(screen.queryByRole('dialog')).toBeNull();

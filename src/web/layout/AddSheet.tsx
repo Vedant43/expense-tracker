@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 
-const CHOICES = [{ path: '/new/expense', label: 'Expense' }];
+const CHOICES = [
+  { path: '/new/expense', label: 'Expense' },
+  { path: '/new/money_in', label: 'Money In' },
+  { path: '/new/transfer', label: 'Transfer' },
+];
 
 /** Asks what to add. The browser keeps the focus inside and closes it on Escape. */
 export function AddSheet({ onClose }: { onClose: () => void }) {
