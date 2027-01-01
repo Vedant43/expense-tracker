@@ -65,6 +65,18 @@ npm run restore ~/hisaab-backups/<copy> hisaab_restored
 
 This needs a database user who may create databases: `sudo -u postgres psql -c 'ALTER ROLE "<you>" CREATEDB'`. `npm run test:backup` checks saving and restoring on a temporary server.
 
+## Update the server
+
+1. Commit your changes and run `npm run package`. It makes `hisaab-update.tar.gz`.
+2. In Google Cloud, click **SSH** on the server, then **Upload file**, and choose that file.
+3. Run this in the SSH window:
+
+   ```
+   rm -rf ~/hisaab-update && tar -xzf ~/hisaab-update.tar.gz -C ~ && sudo bash ~/hisaab-update/scripts/update-server.sh
+   ```
+
+It backs up the database first and stops for a few seconds while it switches. If the new version does not start, it puts the old one back. Database changes stay in place, so write migrations that the version before can live with.
+
 ## Run the checks
 
 ```
@@ -74,7 +86,7 @@ npm run check
 
 The database tests use PGlite, the PostgreSQL engine running inside the test process, so they need no database server.
 
-Hosting is not set up yet. `docs/hosting-handoff.md` says what is known and what is left.
+`docs/deployment.md` describes the server.
 
 ## Where things are
 

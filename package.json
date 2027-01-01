@@ -17,6 +17,7 @@
     "test": "vitest run",
     "test:postgres": "scripts/with-postgres.sh vitest run tests/server --no-file-parallelism",
     "test:backup": "scripts/test-backup.sh",
+    "package": "scripts/package-update.sh",
     "backup": "scripts/backup.sh",
     "restore": "scripts/restore.sh",
     "typecheck": "tsc --noEmit",
