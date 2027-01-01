@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#171a1b" />
+  <!-- A rupee sign above the double line that closes an account. -->
+  <g fill="none" stroke="#a3c4b8" stroke-width="30">
+    <path d="M178 130h156M178 186h156" />
+    <path d="M178 130h46c72 0 72 112 0 112h-46l112 112" />
+  </g>
+  <path d="M152 386h208M152 408h208" stroke="#d19c92" stroke-width="9" />
+</svg>
